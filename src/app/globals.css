@@ -2,18 +2,46 @@
 @import "tw-animate-css";
 @import "./comwit-tokens.css";
 
-/* Project theme: override comwit-tokens.css L0 values here, without editing components.
+/* 오발레 테마. 우윳빛 바탕, 옅은 라일락 회색, 손끝의 체리색 하나.
+   아래 색을 바꾸면 사이트와 관리자 전체가 바뀐다. 전역 요소 규칙은 @layer base 안에 둔다. */
+:root {
+  --canvas: #f5f3f6; /* 우유 */
+  --canvas-raised: #fdfcfd;
+  --canvas-overlay: #fdfcfd;
+  --surface-subtle: #ebe8ef;
+  --fill: #e4e0ea; /* 옅은 라일락 회색 */
+  --fill-strong: #d6d0df;
 
-   :root {
-     --brand: #0b68ba;         Buttons, links, focus, and selection
-     --brand-strong: #08528f;  Hover
-     --radius-scale: 0.6;     Scale all radii
-   }
+  --ink: #231a22; /* 검은 자두 */
+  --ink-soft: #4a414b;
+  --ink-muted: #675e6b;
+  --ink-subtle: #8b8291;
 
-   Put global element rules (button, h1, etc.) in @layer base. Unlayered rules
-   override Tailwind utilities and silently alter press states, focus rings, and fonts. */
+  --line: #dfdae4;
+  --line-strong: #b2a9bc;
+
+  --brand: #9d0f21; /* 체리. 손끝과 꼭 눌러야 하는 단추에만 쓴다 */
+  --brand-strong: #7c0a18;
+  --brand-ink: #4a2233;
+  --brand-surface: #e8e3ee;
+
+  --display-font: var(--font-sans);
+  --text-scale: 1.02;
+  --radius: 14px;
+  --card-radius: 20px;
+}
+
+@theme inline {
+  /* 획 굵기가 크게 달라지는 산세리프. 이름과 큰 영어 제목에만 쓴다. 한글은 프리텐다드로 넘어간다. */
+  --font-serif: "Belleza", var(--font-sans);
+}
 
 @layer base {
+  /* 한글이 낱말 가운데에서 끊기지 않게 한다. */
+  body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
   /* Always reserve the page scrollbar's space so layouts keep the same width whether or
      not the page scrolls. Dialog scroll locks (react-remove-scroll) add a margin equal to
      the scrollbar width; the gutter already holds that space, so cancel the margin.
@@ -23,5 +51,149 @@
   }
   html body[data-scroll-locked] {
     margin-right: 0 !important;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* 첫 화면: 종이에 난 타원이 열리면서 손이 나오고, 이름이 타원에서 양쪽으로 갈라져 선다. */
+  .aperture {
+    animation: aperture 1.7s cubic-bezier(0.22, 0.8, 0.2, 1) 120ms both;
+  }
+  .part-left,
+  .part-right {
+    animation: part 1.5s cubic-bezier(0.2, 0.85, 0.2, 1) 320ms both;
+  }
+  .part-left {
+    --from: 22%;
+  }
+  .part-right {
+    --from: -34%;
+  }
+  .appear {
+    animation: appear 0.9s ease-out 1.1s both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aperture,
+    .part-left,
+    .part-right,
+    .appear {
+      animation-duration: 1ms;
+      animation-delay: 0ms;
+    }
+  }
+}
+
+@keyframes aperture {
+  from {
+    clip-path: ellipse(0% 0% at 50% 50%);
+  }
+  to {
+    clip-path: ellipse(75% 75% at 50% 50%);
+  }
+}
+@keyframes part {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 첫 화면의 크기. 넓은 화면은 OVA(타원)LE 가 화면 너비를 채우게 글자 크기를 셈하고, 휴대폰은 글자를 타원의 위와 아래 모서리에 둔다.
+   사진 속 타원은 넓은 사진에서 높이의 88%·너비의 36%, 휴대폰 사진에서 너비의 78%·높이의 82% 다. */
+@layer components {
+  .hero {
+    --photo-w: clamp(17.5rem, (100svh - 17rem) / 1.5, min(100vw, 34rem));
+    --photo-h: calc(var(--photo-w) * 1.5);
+    --edge: 1.25rem;
+    --type: min(calc((100vw - 2.5rem) * 0.8 / max(var(--left), var(--right))), calc(var(--photo-w) * 0.42));
+    padding-top: 4.25rem;
+  }
+  .hero-photo {
+    width: var(--photo-w);
+    height: var(--photo-h);
+    margin: calc(var(--type) * 0.1) auto calc(var(--photo-w) * -0.09);
+  }
+  .hero-left,
+  .hero-right {
+    position: absolute;
+    font-size: var(--type);
+    line-height: 0.72;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .hero-left {
+    left: var(--edge);
+    top: 5rem;
+  }
+  .hero-right {
+    right: var(--edge);
+    top: calc(4.25rem + var(--photo-h) + var(--type) * -0.62);
+  }
+  .hero-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-block: 0.5rem 2rem;
+  }
+  @media (width >= 48rem) {
+    .hero {
+      --edge: 2.5rem;
+    }
+  }
+  @media (width >= 48rem) and (aspect-ratio >= 1) {
+    .hero {
+      --hero-h: clamp(34rem, 100svh, 70rem);
+      --page: min(100vw, 110rem);
+      --edge: calc((100vw - var(--page)) / 2 + 2.5rem);
+      --photo-h: min(var(--hero-h), 62vw);
+      --photo-w: calc(var(--photo-h) * 1.5);
+      --oval: calc(var(--photo-w) * 0.363);
+      --gap: 1.5vw;
+      --type: calc((100vw - var(--edge) * 2 - var(--oval) - var(--gap) * 2) / (var(--left) + var(--right)));
+      --middle: calc(var(--edge) + var(--type) * var(--left) + var(--gap) + var(--oval) / 2);
+      height: max(var(--photo-h), var(--hero-h));
+      padding-top: 0;
+    }
+    .hero-photo {
+      position: absolute;
+      top: 0;
+      left: calc(var(--middle) - var(--photo-w) / 2);
+      margin: 0;
+    }
+    .hero-left,
+    .hero-right {
+      top: calc(var(--photo-h) * 0.43);
+      transform: translateY(-50%);
+    }
+    .hero-left {
+      left: var(--edge);
+    }
+    .hero-right {
+      left: calc(var(--middle) + var(--oval) / 2 + var(--gap));
+      right: auto;
+    }
+    .hero-foot {
+      position: absolute;
+      inset: auto 0 0;
+      padding-block: 0 2.5rem;
+    }
   }
 }

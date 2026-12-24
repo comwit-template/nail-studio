@@ -15,7 +15,7 @@ const STATIC_SHELL_CACHE_SECONDS = 365 * 24 * 60 * 60;
 // Pages for signing in, paying, a signed-in account or managing the site are
 // never framed by another origin, the console included. Add the path here when
 // such a page gets a different address.
-const SELF_ONLY_FRAME_PATHS = [ADMIN_BASE_PATH, "/login", "/signup", "/checkout", "/account"];
+const SELF_ONLY_FRAME_PATHS = [ADMIN_BASE_PATH, "/reserve", "/booking", "/login", "/signup", "/checkout", "/account"];
 const frameProtectionHeaders = frameHeaderRules({
   development: process.env.NODE_ENV === "development",
   selfOnlyPaths: SELF_ONLY_FRAME_PATHS,
@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
     "**.mvpstar.ai",
   ],
   experimental: {
+    // 배포 서버가 앞 빌드의 캐시를 이어 쓰면 HTML은 새것인데 globals.css 는 옛것이 나간 적이 있다.
+    // 색이나 스타일을 고친 배포가 그대로 보이도록 빌드 캐시를 쓰지 않는다.
+    turbopackFileSystemCacheForBuild: false,
     // Reuse static RSC payloads for the lifetime of this deployment. Dynamic
     // payloads always revalidate, matching the service worker's cache boundary.
     staleTimes: {

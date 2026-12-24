@@ -1,0 +1,148 @@
+import type { ImageAsset } from '@/lib/image'
+import type { Artist, ArtistInput, Design, Nail, QuestionInput, Salon } from '@/lib/salon'
+
+/** 견본 사진. 만든 방법은 docs/images.md 에 있다. 자리마다 비율이 정해져 있다. */
+const photo = (width: number, height: number) => (name: string): ImageAsset => ({ url: `/salon/${name}.webp`, width, height, thumb: `/salon/${name}-s.webp` })
+const wide = photo(1536, 1024)
+/** 세로 4:5. 디자인, 올려 보기의 손 */
+const card = photo(1024, 1280)
+/** 세로 2:3. 휴대폰 첫 화면 */
+const phone = photo(1024, 1536)
+const at = (hour: number, minute = 0) => hour * 60 + minute
+
+const design = (id: string, name: string, line: string, look: Pick<Design, 'pattern' | 'colorId' | 'shape' | 'length' | 'serviceId'> & Partial<Pick<Design, 'groundId' | 'monthly'>>): Design => ({
+  id, name, line, groundId: null, monthly: false, ...look, image: card(id),
+})
+/** 손 사진 한 장의 손톱 다섯 자리. 엄지부터 새끼까지, 사진 너비를 100 으로 본다. */
+const nails = (...list: [x: number, y: number, width: number, bed: number, angle: number][]): Nail[] => list.map(([x, y, width, bed, angle]) => ({ x, y, width, bed, angle }))
+
+export const salon: Salon = {
+  name: 'OVALE',
+  split: 3,
+  koreanName: '오발레',
+  hero: { text: '고른 색을 손끝에 먼저 올려 보세요.', image: wide('hero'), mobileImage: phone('hero-m') },
+  designs: [
+    design('cherry', '체리', '두 번 올려 바닥이 비치지 않는 붉은색이에요.', { pattern: 'solid', colorId: 'cherry', shape: 'oval', length: 'medium', serviceId: 'color', monthly: true }),
+    design('magnet', '라일락 자석', '손을 기울이면 빛의 띠가 옆으로 흘러요.', { pattern: 'magnet', colorId: 'lilac', shape: 'almond', length: 'long', serviceId: 'effect', monthly: true }),
+    design('whiteline', '실선 프렌치', '끝에만 머리카락만큼 얇게 흰 선을 그어요.', { pattern: 'french', colorId: 'milk', shape: 'almond', length: 'medium', serviceId: 'line', monthly: true }),
+    design('aura', '번진 체리', '우윳빛 가운데에 붉은 기를 둥글게 퍼뜨려요.', { pattern: 'aura', colorId: 'cherry', groundId: 'milk', shape: 'oval', length: 'medium', serviceId: 'effect', monthly: true }),
+    design('milk', '우유 시럽', '맨손톱이 살짝 비치는 뽀얀 색이에요.', { pattern: 'syrup', colorId: 'milk', shape: 'round', length: 'short', serviceId: 'color' }),
+    design('mirror', '실버 미러', '파우더를 문질러 거울처럼 비치게 해요.', { pattern: 'chrome', colorId: 'silver', shape: 'almond', length: 'medium', serviceId: 'effect' }),
+    design('cherryline', '체리 프렌치', '짧고 반듯한 끝에 붉은 선을 둘러요.', { pattern: 'french', colorId: 'cherry', shape: 'square', length: 'short', serviceId: 'line' }),
+    design('moon', '하프문', '뿌리의 반달만 비우고 짙은 자두색을 채워요.', { pattern: 'moon', colorId: 'plum', shape: 'oval', length: 'medium', serviceId: 'line' }),
+    design('dot', '점 하나', '맑은 손톱 뿌리에 붉은 점을 하나만 찍어요.', { pattern: 'dot', colorId: 'cherry', shape: 'round', length: 'short', serviceId: 'line' }),
+    design('silverline', '은실', '라일락 그레이 위에 은색 선을 길게 내려요.', { pattern: 'line', colorId: 'silver', groundId: 'lilac', shape: 'square', length: 'medium', serviceId: 'line' }),
+    design('ink', '검은 체리', '그늘에서는 검고 빛을 받으면 붉어요.', { pattern: 'solid', colorId: 'ink', shape: 'square', length: 'short', serviceId: 'color' }),
+    design('pearl', '조개 속', '우윳빛 위에 조개 안쪽 같은 은은한 광을 얹어요.', { pattern: 'pearl', colorId: 'milk', shape: 'almond', length: 'long', serviceId: 'effect' }),
+  ],
+  colors: [
+    { id: 'cherry', name: '체리', hex: '#a50d20' },
+    { id: 'ink', name: '검은 체리', hex: '#2b0a12' },
+    { id: 'plum', name: '자두', hex: '#4b1c33' },
+    { id: 'rose', name: '마른 장미', hex: '#b56d70' },
+    { id: 'peach', name: '복숭아', hex: '#e2a794' },
+    { id: 'milk', name: '우유', hex: '#f4eeeb' },
+    { id: 'lilac', name: '라일락 그레이', hex: '#a79fb4' },
+    { id: 'silver', name: '은', hex: '#c5c6cc' },
+    { id: 'sage', name: '세이지', hex: '#98a18d' },
+    { id: 'cocoa', name: '코코아', hex: '#5d3c35' },
+  ],
+  hands: [
+    { id: 'light', name: '밝은 톤', hex: '#e8c4ae', image: card('hand-light'), nails: nails([84.2, 64.7, 7.5, 8.5, 29], [64.3, 23.6, 6, 6.8, 1], [47, 16.9, 6.4, 7.7, 0], [32.9, 22.9, 5.9, 7, -1], [17.7, 37.4, 4.8, 5.8, -3]) },
+    { id: 'tan', name: '중간 톤', hex: '#c1906c', image: card('hand-tan'), nails: nails([84.2, 64.7, 7.5, 8.5, 29], [64.3, 23.6, 6, 6.8, 1], [47, 16.9, 6.4, 7.7, 0], [32.9, 22.9, 5.9, 7, -1], [17.7, 37.4, 4.8, 5.8, -3]) },
+    { id: 'deep', name: '깊은 톤', hex: '#75482f', image: card('hand-deep'), nails: nails([84.2, 64.7, 7.5, 8.5, 29], [64.3, 23.6, 6, 6.8, 1], [47, 16.9, 6.4, 7.7, 0], [32.9, 22.9, 5.9, 7, -1], [17.7, 37.4, 4.8, 5.8, -3]) },
+  ],
+  services: [
+    { id: 'color', name: '원 컬러 젤', kind: 'gel', line: '손톱 정리와 한 가지 색', minutes: 60, price: 55_000 },
+    { id: 'line', name: '라인 아트', kind: 'art', line: '프렌치, 하프문, 점, 선', minutes: 80, price: 70_000 },
+    { id: 'effect', name: '글로우 아트', kind: 'art', line: '자석, 미러, 펄, 번짐', minutes: 90, price: 79_000 },
+    { id: 'care', name: '손 기본 케어', kind: 'care', line: '모양을 다듬고 큐티클을 정리해요', minutes: 40, price: 30_000 },
+    { id: 'handcare', name: '손 스크럽과 팩', kind: 'care', line: '기본 케어에 스크럽과 팩을 더해요', minutes: 60, price: 45_000 },
+    { id: 'foot', name: '발 기본 케어', kind: 'foot', line: '발톱을 다듬고 큐티클을 정리해요', minutes: 50, price: 42_000 },
+    { id: 'footcolor', name: '발 원 컬러 젤', kind: 'foot', line: '발 케어와 한 가지 색', minutes: 80, price: 72_000 },
+    { id: 'extend', name: '팁 연장', kind: 'add', line: '열 손가락 길이를 늘려요', minutes: 40, price: 40_000 },
+    { id: 'remove', name: '젤 제거', kind: 'add', line: '지금 올려져 있는 젤을 지워요', minutes: 20, price: 10_000 },
+    { id: 'stone', name: '스톤과 파츠', kind: 'add', line: '두 손에 열 개까지', minutes: 20, price: 15_000 },
+  ],
+  extensionId: 'extend',
+  priceNote: '모두 견본 가격이에요. 손톱 상태에 따라 달라지면 시작하기 전에 말씀드려요.',
+  priceImage: wide('polish'),
+  note: {
+    title: '한 번에 세 분,\n한 분에 한 사람',
+    text: '처음부터 끝까지 같은 아티스트가 맡아요. 자리마다 창을 마주 보고 앉아 색이 햇빛에서 어떻게 보이는지 바로 볼 수 있어요.',
+    image: wide('bench'),
+    mobileImage: card('bench-m'),
+  },
+  space: [{ name: '긴 테이블', text: '의자 세 개를 넓게 띄워 두었어요.', image: wide('room') }],
+  hours: {
+    week: [
+      { open: true, opensAt: at(11), closesAt: at(19), lunch: false },
+      { open: false, opensAt: at(11), closesAt: at(20), lunch: false },
+      ...Array.from({ length: 4 }, () => ({ open: true, opensAt: at(11), closesAt: at(21), lunch: false })),
+      { open: true, opensAt: at(10), closesAt: at(20), lunch: false },
+    ],
+    lunch: { from: at(13), to: at(14) },
+    closures: [{ day: '01-01', name: '새해 첫날' }],
+  },
+  booking: { step: 30, buffer: 10, lead: 60, months: 2 },
+  guides: [
+    { title: '젤이 올려져 있으면', text: '예약할 때 ‘젤 제거’를 더해 주세요. 지우는 시간까지 비워 둘게요.' },
+    { title: '손톱이나 피부가 아프면', text: '붓거나 상처가 있으면 시술을 미루는 편이 좋아요. 먼저 병원에 가 보시고 전화로 날짜를 옮겨 주세요.' },
+    { title: '늦으면 전화 주세요', text: '15분이 지나면 다음 분 시간이 밀려요. 전화를 주시면 가까운 시각으로 옮겨 드려요.' },
+  ],
+  location: {
+    address: '○○시 ○○구 타원길 8, 2층 (견본 주소)',
+    map: wide('map'),
+    mapUrl: '',
+    x: 52,
+    y: 44,
+    image: wide('door'),
+    guides: [
+      { title: '지하철', text: '○○역 3번 출구로 나와 첫 번째 골목에서 왼쪽이에요. 걸어서 4분쯤 걸려요.' },
+      { title: '차', text: '건물 뒤에 한 대를 세울 수 있어요. 예약할 때 하고 싶은 말에 적어 주세요.' },
+    ],
+  },
+  contact: { phone: '010-0000-0000', email: '', owner: '홍길동', businessNumber: '000-00-00000', instagram: '' },
+}
+
+/** 일하는 요일과 시각. 하루를 빼먹으면 쉬는 날이다. 매장이 쉬는 날은 위의 hours 에서 저절로 뺀다. */
+const week = (days: Record<number, [from: number, to: number]>): ArtistInput['week'] =>
+  Array.from({ length: 7 }, (_, index) => ({ open: index in days, opensAt: days[index]?.[0] ?? at(11), closesAt: days[index]?.[1] ?? at(20) }))
+const [day, late, saturday, sunday]: [number, number][] = [[at(11), at(20)], [at(13), at(21)], [at(10), at(20)], [at(11), at(19)]]
+
+export const artists: (ArtistInput & Pick<Artist, 'slug'>)[] = [
+  {
+    slug: 'han',
+    name: '한이재',
+    role: '원장',
+    line: '얇은 선과 프렌치를 맡아요.',
+    designId: 'whiteline',
+    serviceIds: ['color', 'line', 'effect', 'care', 'handcare', 'extend', 'remove', 'stone'],
+    week: week({ 2: day, 3: day, 5: day, 6: saturday }),
+    active: true,
+  },
+  {
+    slug: 'seo',
+    name: '서로아',
+    role: '아티스트',
+    line: '자석과 미러처럼 빛나는 것을 좋아해요.',
+    designId: 'magnet',
+    serviceIds: ['color', 'line', 'effect', 'care', 'foot', 'footcolor', 'extend', 'remove', 'stone'],
+    week: week({ 2: late, 4: late, 5: late, 6: saturday, 0: sunday }),
+    active: true,
+  },
+  {
+    slug: 'yun',
+    name: '윤단',
+    role: '아티스트',
+    line: '한 가지 색을 고르게 올리고 발도 맡아요.',
+    designId: 'ink',
+    serviceIds: ['color', 'line', 'care', 'handcare', 'foot', 'footcolor', 'remove', 'stone'],
+    week: week({ 3: day, 4: day, 5: late, 6: saturday, 0: sunday }),
+    active: true,
+  },
+]
+
+export const questions: (QuestionInput & { id: string })[] = [
+  { id: 'first', label: '오발레는 처음이세요?', kind: 'choice', options: ['처음이에요', '다녀간 적 있어요'], required: true },
+]

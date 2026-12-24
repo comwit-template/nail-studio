@@ -12,6 +12,89 @@ You help non-developer users build a Comwit project through voice/chat.
 
 ---
 
+## Current state: sample nail studio, database not connected
+
+- The tables, migrations and admin are ready. **The database and storage are not
+  connected yet**, and every artist, service, time, place, phone number and booking on
+  screen is a sample. Photos are AI-made (`docs/images.md`).
+- `src/lib/site-mode.ts` decides. Unless `NEXT_PUBLIC_SITE_MODE=live`,
+  `src/services/app/state/source.ts` reads `src/lib/sample-salon`, booking requests stay in
+  the visitor's browser, and the admin shows only how to open it.
+- Until then, change content in `src/lib/sample-salon/items.ts` and photos in `public/salon/`.
+  The shape and limits of all content live in `src/lib/salon/schema.ts`.
+- **Tell a new owner where they are.** When a conversation starts without a clear task, or
+  after the first request is done, say once in two short sentences that the site is
+  running on samples with no database or photo storage yet, and give this message to
+  copy and fill in:
+
+  > 이 사이트를 우리 매장에 맞게 바꿔 줘.
+  >
+  > 매장 이름:
+  > 시술과 가격:
+  > 대표 디자인과 이달의 디자인:
+  > 시술마다 걸리는 시간:
+  > 전화번호:
+  > 주소와 영업시간:
+  > 원하는 색이나 분위기:
+  >
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 디자인을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 예약을 받게 바꿔서 배포해 줘.
+
+  Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SITE_MODE=live`.
+- That message, filled in or not, means the whole `open-salon` skill: check what was given,
+  ask for the blanks once, fit the site to the salon, connect both resources, copy it with
+  `pnpm seed:salon`, prepare the admin, switch and publish.
+- "DB 연동해줘", "스토리지 연동해줘", or a request to take real bookings or edit artists and
+  services in the admin mean the same skill from its connect step, with the sample as it is.
+
+### Booking rules to keep
+
+- Days are Korean calendar strings (`'2026-12-24'`) and times are minutes from midnight
+  (`630` is 10:30). Use `src/lib/booking/day.ts` and `time.ts`; never build one from a local
+  `Date`, and never use a native date or time input.
+- `src/lib/booking/time-rules.ts` decides open hours, lunch, closed days, each artist's
+  hours, length, clean-up time and notice for the screen, the sample and the server alike.
+  Change a rule there, once. The server never trusts a time, length or price sent by the browser.
+- `visitDays()` in `src/lib/salon/visit.ts` is the only place that decides what a day says.
+  The first screen (`firstOpening`) and the booking calendar both use it, so the same day always
+  reads the same. 마감 and 휴무 are about the whole salon; a day that only the chosen
+  service or artist cannot take says 자리 없음. Do not compute a day state in a screen.
+- A booking or a block is saved in one batch with its rows in `resource_slots` (one row per
+  10 minutes), whose primary key (resource, slot) stops double booking. Never check first and
+  insert later, and never write one without the other. Cancelling removes the slots.
+- `bookings.ends_at` includes the clean-up time. The length the visitor sees is in `lines`.
+- The tables are not salon-only: a resource is a person, a room or a seat, and `unit` is
+  `night` or `time`. Salon-only content belongs in `resources.content` or `site_settings`.
+- Public calendar responses never contain a name, a service or a block reason. Visitors read
+  a booking only with its code and phone number. Only `requireAdmin()` APIs read the rest.
+
+### Try-on, services and price
+
+- A look is a design, a color, a nail shape and a length (`Look` in `src/lib/salon/work.ts`).
+  The address, the try-on and the booking carry the same look: use `lookQuery()` and
+  `readLook()`, and never invent another format.
+- `workOf()` turns a look or a list of services into one piece of work: services in order,
+  total minutes, total price. The screens, the sample and `booking/create` all use it. Never
+  add up minutes or prices anywhere else. Length `long` adds `extensionId` by itself; services
+  of kind `add` never stand alone.
+- An artist takes a work only when every service in it is in `serviceIds` (`canDo()`). Show
+  only times where the whole length is free (`visitTimes`, `firstOpening`).
+- `hands[].nails` belongs to `hands[].image`: x, y, width and length are percent of the photo
+  width. Change both together, and check with a square short nail at 1440px and 390px. The
+  second hand is the first one mirrored, so there are never ten separate positions.
+- `src/services/app/_components/nail-shape.ts` draws outlines and `nail-art.tsx` paints them.
+  A new pattern needs a name in `PATTERNS`, a branch in `nail-art.tsx` and a real photo.
+
+### Copy
+
+- Do not promise results: no treatment of fungus, no "stronger nails", no reviews or
+  discounts, no made-up awards or years of experience.
+- Keep the line that screen colors can differ from the real gel next to the try-on.
+- No characters, brand monograms or luxury patterns as designs.
+- Cherry is only for fingertips and for the button that books. Everything else is milk,
+  greyish lilac and ink.
+
+---
+
 ## Development Flow
 
 1. **Screens first** with mock data; connect a DB only when the product needs real persistence.
@@ -24,14 +107,14 @@ You help non-developer users build a Comwit project through voice/chat.
    the API boundary, keeping the real state/query/action flow.
 
 <!-- comwit:resource database data -->
-- No database is connected. All data lives in `src/server/repository/_data/`
-  mock files; never hardcode data in pages.
-- When a feature needs persistence, connect it through MCP `setup_database`
-  and run its `nextSteps`, keeping implementation within the requested scope.
-  The full mock-to-database workflow is available through `/refactoring`
-  (Codex: `$refactoring`); run it only when the user explicitly invokes it.
-<!-- /comwit:resource -->
-
+- Data goes through `src/server/repository/` backed by the Drizzle client in
+  `src/server/db/`; never hardcode data in pages. Connect the database only through the
+  `open-salon` skill.
+- Every new query needs a matching index in `src/server/db/schema.ts`. Run
+  `pnpm drizzle-kit generate` after a schema change, summarize the SQL, and migrate only
+  after explicit approval (a request to connect through `open-salon` is one).
+- Something new on a public screen needs a field in `src/lib/salon/schema.ts`, the sample,
+  and an input in the admin, or it disappears when the site goes live.
 ---
 
 ## Tech Stack & Rules
@@ -64,6 +147,8 @@ You help non-developer users build a Comwit project through voice/chat.
 ### Checks
 
 - After every code change run `pnpm run validate` and fix all errors.
+- `pnpm test` checks booking rules, simultaneous requests, the sample, the copy to a temporary
+  local database and admin access.
 - Storybook checks are separate: `pnpm validate:storybook` / `pnpm build-storybook`.
   Missing or incomplete API mocks must never fail service `validate` or `build`.
 - Mutation testing runs only when the user explicitly asks for it — never as
@@ -241,3 +326,13 @@ persisted order total, ownership, mode, expiry, callbacks, idempotency and refun
 checks. Keep real test payments separate from local mocks and run neither real
 payments nor deployment without authorization.
 <!-- /comwit:payment-setup -->
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
