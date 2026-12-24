@@ -120,7 +120,7 @@
    사진 속 타원은 넓은 사진에서 높이의 88%·너비의 36%, 휴대폰 사진에서 너비의 78%·높이의 82% 다. */
 @layer components {
   .hero {
-    --photo-w: clamp(17.5rem, (100svh - 17rem) / 1.5, min(100vw, 34rem));
+    --photo-w: clamp(16rem, (100svh - 17rem) / 1.5, min(100vw, 34rem));
     --photo-h: calc(var(--photo-w) * 1.5);
     --edge: 1.25rem;
     --type: min(calc((100vw - 2.5rem) * 0.8 / max(var(--left), var(--right))), calc(var(--photo-w) * 0.42));
@@ -145,7 +145,8 @@
   }
   .hero-right {
     right: var(--edge);
-    top: calc(4.25rem + var(--photo-h) + var(--type) * -0.62);
+    /* 낮은 화면에서는 아래 막대(5rem) 위로 올려 이름이 다 보이게 한다. 타원의 오른쪽 아래라 손끝을 가리지 않는다. */
+    top: max(5rem + var(--type) * 0.95, min(4.25rem + var(--photo-h) - var(--type) * 0.62, 100svh - 5.5rem - var(--type) * 0.8));
   }
   .hero-foot {
     display: flex;
