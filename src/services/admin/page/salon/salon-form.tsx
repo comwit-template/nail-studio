@@ -54,7 +54,7 @@ export function SalonForm({ initial, busy, onSave }: { initial: SalonContent; bu
           <TextInput label="영어 이름" value={salon.name} helperText="타원 양쪽에 서는 큰 글자예요. 네다섯 글자가 어울려요." onChange={(name) => put({ name })} />
           <TextInput label="한글 이름" value={salon.koreanName} onChange={(koreanName) => put({ koreanName })} />
           <NumberInput label="타원 왼쪽에 둘 글자 수" unit="글자" value={salon.split} helperText="3이면 OVA와 LE로 나뉘어요." onChange={(split) => put({ split })} />
-          <div className="sm:col-span-2"><TextInput label="첫 화면 글" value={salon.hero.text} onChange={(text) => set('hero', { text })} /></div>
+          <div className="sm:col-span-2"><TextInput label="첫 화면 안내 (선택)" value={salon.hero.text} onChange={(text) => set('hero', { text })} /></div>
           <ImageField label="넓은 화면 사진 (가로 3:2, 바탕을 희게)" image={salon.hero.image} onChange={(image) => image && set('hero', { image })} />
           <ImageField label="휴대폰 사진 (세로 2:3, 바탕을 희게)" image={salon.hero.mobileImage} onChange={(mobileImage) => mobileImage && set('hero', { mobileImage })} />
         </div>

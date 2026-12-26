@@ -66,8 +66,8 @@ function Note({ salon }: { salon: Salon }) {
       <Picture image={image} mobileImage={mobileImage} alt="손님의 손에 색을 올리는 아티스트의 손" className="aspect-[4/5] w-full md:aspect-[2/1]" />
       <div className={cn(container, 'grid gap-10 pt-9 md:grid-cols-2 md:gap-20 md:pt-16')}>
         <div>
-          <h2 className="text-[1.75rem] leading-[1.35] font-light tracking-[-0.04em] whitespace-pre-line md:text-[2.75rem]">{title}</h2>
-          {text ? <p className="mt-5 max-w-md text-body text-pretty text-soft-foreground">{text}</p> : null}
+          <h2 className="text-[1.75rem] leading-[1.35] font-light tracking-[-0.04em] text-balance break-keep whitespace-pre-line md:text-[2.75rem]">{title}</h2>
+          {text ? <p className="mt-5 max-w-lg text-body text-balance break-keep text-soft-foreground">{text}</p> : null}
         </div>
         <div>
           <dl className="border-t border-foreground">

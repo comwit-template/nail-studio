@@ -50,8 +50,12 @@ export default function Location() {
         {[{ name: '매장 입구', text: '', image: location.image }, ...space].map((scene) => (
           <li key={scene.name}>
             <Photo image={scene.image} alt={`${koreanName} ${scene.name}`} sizes="(min-width: 768px) 48vw, 100vw" className="aspect-[3/2] w-full max-md:-mx-5 max-md:w-[calc(100%+2.5rem)] max-md:max-w-none" />
-            <h2 className="mt-4 text-body font-medium">{scene.name}</h2>
-            {scene.text ? <p className="text-body text-pretty text-soft-foreground">{scene.text}</p> : null}
+            {scene.text ? (
+              <>
+                <h2 className="mt-4 text-body font-medium">{scene.name}</h2>
+                <p className="text-body text-pretty text-soft-foreground">{scene.text}</p>
+              </>
+            ) : null}
           </li>
         ))}
       </ul>

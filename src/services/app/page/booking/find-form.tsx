@@ -25,7 +25,7 @@ export function FindForm() {
       <TextField label="예약번호" required>
         <Input value={code} autoCapitalize="characters" autoComplete="off" placeholder="ABCD-2345" onChange={(event) => setCode(readCode(event.target.value))} className="h-13 bg-card text-body tracking-wider uppercase" />
       </TextField>
-      <TextField label="전화번호" required>
+      <TextField label="예약자 전화번호" required>
         <Input type="tel" inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" value={phone} onChange={(event) => setPhone(formatPhone(event.target.value))} className="h-13 bg-card text-body tabular-nums" />
       </TextField>
       {missing ? <Alert tone="destructive">일치하는 예약이 없습니다. 예약번호와 전화번호를 다시 확인해 주세요.</Alert> : null}

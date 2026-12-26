@@ -17,7 +17,7 @@ export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
   return (
     <>
       <h1 className={pageTitle}>예약 날짜·시간 선택</h1>
-      {work ? <p className="mt-2 text-body text-soft-foreground">총 {spanLabel(work.minutes)} · {won(work.price)}<br />선택한 시술을 모두 받을 수 있는 시간만 표시합니다.</p> : null}
+      {work ? <p className="mt-2 text-body text-soft-foreground">총 {spanLabel(work.minutes)} · {won(work.price)}</p> : null}
       {look ? (
         <>
           <LookCard salon={salon} look={look} className="mt-6 lg:hidden" />
@@ -63,6 +63,7 @@ export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
           })}
         </div>
       ) : null}
+      {artist?.line ? <p className="mt-3 text-label text-soft-foreground">{artist.name} {artist.role} · {artist.line}</p> : null}
       <div className="mt-9 grid gap-10 xl:grid-cols-[1.25fr_1fr] xl:gap-12">
         {days ? <VisitCalendar key={look?.design.id ?? serviceIds.join()} days={days} value={day} onChange={(next) => go({ day: next, at: null })} /> : <Skeleton className="h-[26rem] w-full" />}
         <div aria-live="polite" id="times" className="scroll-mt-24">
@@ -73,9 +74,9 @@ export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
               <Times name="오후" times={afternoon} picked={time} onPick={(start) => go({ at: start })} />
             </>
           ) : (
-            <p className="text-body text-muted-foreground xl:pt-3">
-              {askedDay ? `${dayLabel(askedDay.day)} ${askedDay.state === 'away' ? '선택한 시술이나 담당자로 예약할 수 없습니다' : DAY_NOTE[askedDay.state]}. 다른 날짜를 선택해 주세요.` : '날짜를 선택하면 예약 가능한 시간을 확인할 수 있습니다.'}
-            </p>
+            askedDay ? <p className="text-body text-muted-foreground xl:pt-3">
+              {`${dayLabel(askedDay.day)} ${askedDay.state === 'away' ? '선택한 시술이나 담당자로 예약할 수 없습니다' : DAY_NOTE[askedDay.state]}. 다른 날짜를 선택해 주세요.`}
+            </p> : null
           )}
         </div>
       </div>

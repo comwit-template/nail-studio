@@ -58,7 +58,7 @@ export function PersonStep({ person, questions, errors, onChange }: { person: Pe
           )}
           {errors.answers ? <p role="alert" className="text-label text-destructive">{errors.answers}</p> : null}
         </div>
-        <TextField label="요청사항" helperText="디자인 변경 등 요청사항을 적어 주세요.">
+        <TextField label="요청사항">
           <Textarea value={person.memo} maxLength={300} onChange={(event) => onChange({ memo: event.target.value })} className="min-h-24 bg-card text-body" />
         </TextField>
         <div className="space-y-5 border-t border-border pt-6">

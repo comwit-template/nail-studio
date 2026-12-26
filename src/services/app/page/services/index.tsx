@@ -24,7 +24,6 @@ export default function Services() {
       </div>
       <div className={cn(container, 'grid gap-10 pt-10 pb-24 md:pt-16 md:pb-36 lg:grid-cols-[1fr_20rem] lg:gap-24')}>
         <div>
-          <p className="mb-5 text-body text-pretty text-soft-foreground lg:hidden">시술을 선택하면 총 소요 시간과 비용, 예약 가능한 시간대를 확인할 수 있습니다.</p>
           <ServicePicker salon={salon} value={ids} onChange={setIds} />
           {ids.length && !work ? <p role="status" className="mt-3 text-body lg:hidden">추가 시술은 기본 시술과 함께 선택해 주세요.</p> : null}
         </div>
@@ -39,9 +38,9 @@ export default function Services() {
               </dl>
               <Button asChild className="mt-6 h-13 w-full text-body font-medium"><Link href={href}>날짜·시간 선택</Link></Button>
             </>
-          ) : (
-            <p className="border-t border-foreground pt-4 text-body text-pretty text-soft-foreground">{ids.length ? '추가 시술은 기본 시술과 함께 선택해 주세요.' : '시술을 선택하면 총 소요 시간과 비용, 예약 가능한 시간대를 확인할 수 있습니다.'}</p>
-          )}
+          ) : ids.length ? (
+            <p className="border-t border-foreground pt-4 text-body text-pretty text-soft-foreground">추가 시술은 기본 시술과 함께 선택해 주세요.</p>
+          ) : null}
         </aside>
       </div>
       {work ? (

@@ -111,7 +111,7 @@ export const salonSchema = z
     split: z.number().int().min(1, '왼쪽에 한 글자는 있어야 해요.').max(11),
     koreanName: text(20, '한글 이름'),
     /** 넓은 화면은 가로 3:2, 휴대폰은 세로 2:3. 타원이 한가운데 있고 바탕은 화면의 우윳빛과 같아야 한다. */
-    hero: z.object({ text: text(60, '첫 화면 글'), image: imageSchema, mobileImage: imageSchema }),
+    hero: z.object({ text: optional(60), image: imageSchema, mobileImage: imageSchema }),
     designs: z.array(designSchema).min(1, '디자인을 하나 넘게 적어 주세요.').max(60, '디자인은 예순 개까지 넣을 수 있어요.'),
     colors: z.array(colorSchema).min(1, '색을 하나 넘게 적어 주세요.').max(24, '색은 스물네 개까지 넣을 수 있어요.'),
     hands: z.array(handSchema).min(1, '손 사진을 하나 넘게 넣어 주세요.').max(6, '손 사진은 여섯 벌까지 넣을 수 있어요.'),

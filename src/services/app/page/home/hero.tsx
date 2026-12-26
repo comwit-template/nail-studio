@@ -23,7 +23,7 @@ export function Hero({ salon }: { salon: Salon }) {
       <p aria-hidden="true" lang="en" className="hero-right font-serif"><span className="part-right block">{right}</span></p>
       <div className={cn(container, 'hero-foot appear')}>
         <div>
-          <p className="max-w-72 text-body text-balance text-soft-foreground md:text-[1.125rem] md:font-normal">{salon.hero.text}</p>
+          {salon.hero.text ? <p className="max-w-72 text-body text-balance text-soft-foreground md:text-[1.125rem] md:font-normal">{salon.hero.text}</p> : null}
           <p className="mt-1 text-body font-medium tabular-nums md:text-[1.375rem] md:font-normal">{design.name} · {won(work.price)} · {work.minutes}분</p>
           <a href="#try" className={cn('mt-3 inline-flex min-h-12 items-center rounded-pill bg-foreground px-6 text-label font-medium text-background transition-colors hover:bg-primary', focusRing)}>네일 미리보기</a>
         </div>
