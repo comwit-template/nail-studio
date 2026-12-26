@@ -12,18 +12,18 @@ export function WorkStep({ salon, draft }: { salon: Salon; draft: Draft }) {
   const designs = salon.designs.filter((design) => !asked || canDo(asked, designWork(salon, design)))
   return (
     <>
-      <h1 className={pageTitle}>{by === 'design' ? '무엇을 올릴까요?' : '어떤 시술을 받을까요?'}</h1>
+      <h1 className={pageTitle}>{by === 'design' ? '네일 디자인 선택' : '시술 선택'}</h1>
       {asked ? (
         <p className="mt-2 text-body text-soft-foreground">
-          {asked.name} 님이 하는 것만 보여요.{' '}
+          {asked.name} {asked.role}에게 예약할 수 있는 시술입니다.{' '}
           <Button type="button" variant="plain" size="none" onClick={() => go({ artist: null, day: null, at: null })} className="inline text-body underline decoration-border-strong underline-offset-4 hover:decoration-current">모두 보기</Button>
         </p>
       ) : null}
       <SegmentedControl
-        aria-label="고르는 방법"
+        aria-label="예약 방식"
         size="md"
         className="mt-6"
-        options={[{ value: 'design', label: '디자인으로' }, { value: 'service', label: '시술로' }]}
+        options={[{ value: 'design', label: '디자인별' }, { value: 'service', label: '시술별' }]}
         value={by}
         onValueChange={(next) => go({ look: null, services: next === 'design' ? null : [], at: null, step: 'work' })}
       />
@@ -40,8 +40,8 @@ export function WorkStep({ salon, draft }: { salon: Salon; draft: Draft }) {
       ) : (
         <div className="mt-8 max-w-4xl">
           <ServicePicker salon={salon} only={asked?.serviceIds} value={draft.serviceIds} onChange={(services) => go({ services, at: null })} />
-          {!draft.work && draft.serviceIds.length ? <p className="mt-5 text-body text-soft-foreground">더하기는 다른 시술과 함께 받을 수 있어요.</p> : null}
-          {draft.work && !draft.able.length ? <p role="alert" className="mt-5 text-body text-destructive">한 분이 이어서 할 수 없는 조합이에요. 하나를 빼고 나누어 예약해 주세요.</p> : null}
+          {!draft.work && draft.serviceIds.length ? <p className="mt-5 text-body text-soft-foreground">추가 시술은 기본 시술과 함께 선택해 주세요.</p> : null}
+          {draft.work && !draft.able.length ? <p role="alert" className="mt-5 text-body text-destructive">선택한 시술을 모두 담당할 아티스트가 없습니다. 시술을 나눠 예약해 주세요.</p> : null}
         </div>
       )}
     </>

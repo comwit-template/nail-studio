@@ -7,6 +7,7 @@ import { Input } from '@/lib/components/ui/input'
 import { Label } from '@/lib/components/ui/label'
 import { TextField } from '@/lib/components/ui/text-field'
 import { Textarea } from '@/lib/components/ui/textarea'
+import { sampleSite } from '@/lib/site-mode'
 import type { Question } from '@/lib/salon'
 import { pageTitle } from '@/services/app/_components'
 
@@ -18,7 +19,8 @@ export function PersonStep({ person, questions, errors, onChange }: { person: Pe
   const answer = (id: string, value: string) => onChange({ answers: { ...person.answers, [id]: value } })
   return (
     <>
-      <h1 className={pageTitle}>누가 오시나요?</h1>
+      <h1 className={pageTitle}>예약자 정보</h1>
+      {sampleSite ? <p className="mt-4 text-body text-soft-foreground">예약 체험에는 가명과 예시 전화번호(010-0000-0000)를 사용해 주세요.</p> : null}
       <div className="mt-8 max-w-xl space-y-7">
         <div className="grid gap-5 sm:grid-cols-2">
           <div id="person-name">
@@ -56,11 +58,11 @@ export function PersonStep({ person, questions, errors, onChange }: { person: Pe
           )}
           {errors.answers ? <p role="alert" className="text-label text-destructive">{errors.answers}</p> : null}
         </div>
-        <TextField label="미리 하고 싶은 말" helperText="디자인을 조금 바꾸고 싶으면 적어 주세요.">
+        <TextField label="요청사항" helperText="디자인 변경 등 요청사항을 적어 주세요.">
           <Textarea value={person.memo} maxLength={300} onChange={(event) => onChange({ memo: event.target.value })} className="min-h-24 bg-card text-body" />
         </TextField>
         <div className="space-y-5 border-t border-border pt-6">
-          <Agree id="agreed" on={person.agreed} error={errors.agreed} onChange={(agreed) => onChange({ agreed })} title="개인정보 수집과 이용에 동의해요" text="이름과 전화번호를 예약을 확인하고 안내하는 데 쓰고, 시술을 마친 뒤 1년이 지나면 지워요. 동의하지 않으면 신청할 수 없어요." />
+          <Agree id="agreed" on={person.agreed} error={errors.agreed} onChange={(agreed) => onChange({ agreed })} title="개인정보 수집 및 이용 동의 (필수)" text={sampleSite ? '입력한 정보는 예약 체험용으로 이 브라우저에만 저장합니다. 동의하지 않으면 체험을 진행할 수 없습니다.' : '예약 확인과 안내를 위해 이름과 전화번호를 수집하고 시술 후 1년간 보관합니다. 동의하지 않으면 예약을 신청할 수 없습니다.'} />
         </div>
       </div>
     </>

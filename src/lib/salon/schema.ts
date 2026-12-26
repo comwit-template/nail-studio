@@ -16,7 +16,7 @@ const link = z
   .refine((value) => !value || value.startsWith('https://'), 'https:// 로 시작하는 주소를 넣어 주세요.')
 const percent = z.number().min(0).max(100)
 /** 하루 안의 시각. 0시부터 센 분이고 10분 단위다. DB 의 한 칸이 10분이라 그보다 잘게 쓰지 않는다. */
-const minute = z.number().int().min(0).max(1440).multipleOf(10, '시각은 10분 단위로 정해 주세요.')
+const minute = z.number().int().min(0).max(1440).multipleOf(10, '시간은 10분 단위로 정해 주세요.')
 const length = (min: number, max: number, name: string) =>
   z.number().int().min(min, `${name}은 ${min}분부터 정할 수 있어요.`).max(max, `${name}은 ${max}분까지 정할 수 있어요.`).multipleOf(10, `${name}은 10분 단위로 정해 주세요.`)
 const itemId = z.string().min(1).max(40)
@@ -40,9 +40,9 @@ export const PATTERNS = {
   solid: '한 가지 색', syrup: '시럽', french: '프렌치', moon: '하프문', aura: '번진 가운데', magnet: '자석', chrome: '미러', pearl: '펄', dot: '점 하나', line: '세로선',
 } as const
 export const patternSchema = z.enum(['solid', 'syrup', 'french', 'moon', 'aura', 'magnet', 'chrome', 'pearl', 'dot', 'line'])
-export const KINDS = { gel: '젤 컬러', art: '디자인', care: '케어', foot: '발', add: '더하기' } as const
+export const KINDS = { gel: '젤 컬러', art: '디자인', care: '케어', foot: '발', add: '추가 시술' } as const
 export const kindSchema = z.enum(['gel', 'art', 'care', 'foot', 'add'])
-const price = z.number().int('값은 원 단위로 적어 주세요.').min(0, '값은 0원부터 적을 수 있어요.').max(10_000_000, '값이 너무 커요.')
+const price = z.number().int('가격은 원 단위로 입력해 주세요.').min(0, '가격은 0원 이상이어야 합니다.').max(10_000_000, '가격은 1,000만 원까지 입력할 수 있습니다.')
 
 /** 시술 하나. 여러 개를 함께 고르면 시간과 값을 더해 한 예약으로 잡는다. '더하기'는 다른 시술에 붙일 때만 받는다. */
 export const serviceSchema = z.object({
@@ -50,7 +50,7 @@ export const serviceSchema = z.object({
   name: text(20, '시술 이름'),
   kind: kindSchema,
   line: optional(60),
-  minutes: length(10, 300, '걸리는 시간'),
+  minutes: length(10, 300, '소요 시간'),
   price,
 })
 /** 폴리시 색 하나. 올려 보기와 예약에 이름이 함께 나온다. */
@@ -101,7 +101,7 @@ export const handSchema = z.object({
 
 const weekHour = z
   .object({ open: z.boolean(), opensAt: minute, closesAt: minute, lunch: z.boolean() })
-  .refine((hour) => !hour.open || hour.opensAt < hour.closesAt, '닫는 시각은 여는 시각보다 뒤여야 해요.')
+  .refine((hour) => !hour.open || hour.opensAt < hour.closesAt, '영업 종료 시간은 시작 시간보다 늦어야 합니다.')
 
 /** 매장 정보와 첫 화면. 한 벌만 있어서 JSON 하나로 저장한다. */
 export const salonSchema = z
@@ -139,9 +139,9 @@ export const salonSchema = z
           )
           .max(80),
       })
-      .refine(({ lunch }) => lunch.from < lunch.to, '점심이 끝나는 시각은 시작보다 뒤여야 해요.'),
+      .refine(({ lunch }) => lunch.from < lunch.to, '점심 종료 시간은 시작 시간보다 늦어야 합니다.'),
     booking: z.object({
-      step: length(10, 60, '시각 간격'),
+      step: length(10, 60, '예약 시간 간격'),
       buffer: length(0, 60, '정리 시간'),
       lead: z.number().int().min(0).max(2880, '이틀 전까지 정할 수 있어요.'),
       months: z.number().int().min(1, '한 달부터 정할 수 있어요.').max(6, '여섯 달까지 정할 수 있어요.'),
@@ -170,7 +170,7 @@ export const salonSchema = z
     for (const [path, noun, list] of [['services', '시술', services], ['colors', '색', colors], ['designs', '디자인', designs], ['hands', '손 사진', hands]] as const)
       if (new Set(list.map(({ id }) => id)).size !== list.length) issue(path, `주소가 같은 ${noun}이 있어요. 하나를 바꿔 주세요.`)
     const [works, tones] = [new Map(services.map((service) => [service.id, service])), new Set(colors.map(({ id }) => id))]
-    if (extensionId && works.get(extensionId)?.kind !== 'add') issue('services', "'길게'에 붙는 시술은 갈래가 '더하기'여야 해요.")
+    if (extensionId && works.get(extensionId)?.kind !== 'add') issue('services', "'길게'에 연결할 시술은 '추가 시술'로 분류해 주세요.")
     for (const design of designs) {
       const kind = works.get(design.serviceId)?.kind
       if (!kind || kind === 'add') issue('designs', `‘${design.name}’에 들어가는 시술을 다시 골라 주세요.`)
@@ -192,7 +192,7 @@ export const artistSchema = z.object({
     .array(
       z
         .object({ open: z.boolean(), opensAt: minute, closesAt: minute })
-        .refine((hour) => !hour.open || hour.opensAt < hour.closesAt, '끝나는 시각은 시작보다 뒤여야 해요.'),
+        .refine((hour) => !hour.open || hour.opensAt < hour.closesAt, '근무 종료 시간은 시작 시간보다 늦어야 합니다.'),
     )
     .length(7),
   active: z.boolean(),

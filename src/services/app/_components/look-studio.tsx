@@ -20,7 +20,7 @@ type Part = (typeof PARTS)[number]
 export const dayWord = (day: Day, today: Day) => (day === today ? '오늘' : day === addDays(today, 1) ? '내일' : dayLabel(day))
 const lighten = (hex: string) => Number.parseInt(hex.slice(1, 3), 16) + Number.parseInt(hex.slice(3, 5), 16) + Number.parseInt(hex.slice(5, 7), 16) > 520
 
-/** 손끝에 올려 보기. 디자인, 색, 모양, 길이를 바꾸면 손 사진의 손톱이 바로 바뀌고, 고른 그대로 예약으로 넘어간다. */
+/** 네일 미리보기. 디자인, 색, 모양, 길이를 바꾸면 손 사진의 손톱이 바로 바뀌고, 고른 그대로 예약으로 넘어간다. */
 export function LookStudio({ salon, artists, look, onChange, children }: { salon: Salon; artists: Artist[]; look: Look; onChange(look: Look): void; children?: React.ReactNode }) {
   const [part, setPart] = useState<Part>('색')
   const [handId, setHandId] = useState(salon.hands[0].id)
@@ -34,13 +34,13 @@ export function LookStudio({ salon, artists, look, onChange, children }: { salon
     <div className="grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
       <div className="lg:sticky lg:top-20 lg:self-start">
         {children}
-        <div className="relative max-lg:left-1/2 max-lg:max-w-[38rem] max-lg:-translate-x-1/2 max-lg:w-[clamp(15rem,calc((100svh-24.5rem)/0.92),calc(100%+2.5rem))] lg:mt-4">
+        <div className="relative max-lg:left-1/2 max-lg:max-w-[38rem] max-lg:-translate-x-1/2 max-lg:w-[clamp(15rem,calc((100svh-32.5rem)/0.92),calc(100%+2.5rem))] lg:mt-4">
           <HandStage hand={hand} coat={coatOf(salon, look)} both={both} label={`${hand.name}의 손에 올린 ${design.name}, ${lookLabel(look)}`} sizes="(min-width: 1024px) 52vw, 100vw" className="aspect-[1/0.92] w-full [mask-image:linear-gradient(to_bottom,#000_82%,transparent)] lg:aspect-square lg:max-h-[calc(100svh-13rem)]" />
-          <Button type="button" variant="outline" aria-pressed={both} onClick={() => setBoth(!both)} className="absolute bottom-2 left-4 h-10 bg-background/80 px-4 font-medium lg:left-0">{both ? '한 손만 크게' : '두 손 다 보기'}</Button>
+          <Button type="button" variant="outline" aria-pressed={both} onClick={() => setBoth(!both)} className="absolute bottom-2 left-4 h-10 bg-background/80 px-4 font-medium lg:left-0">{both ? '한 손 보기' : '양손 보기'}</Button>
         </div>
       </div>
       <div className="min-w-0 lg:pt-2">
-        <div role="tablist" aria-label="바꿀 것" className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 pt-3 lg:hidden">
+        <div role="tablist" aria-label="미리보기 설정" className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 pt-3 lg:hidden">
           {PARTS.map((name) => (
             <Button key={name} type="button" role="tab" aria-selected={part === name} variant={part === name ? 'secondary' : 'ghost'} onClick={() => setPart(name)} className={cn('h-10 px-4 text-label', part === name ? 'bg-foreground text-background hover:bg-foreground' : 'font-normal text-soft-foreground')}>{name}</Button>
           ))}
@@ -109,7 +109,7 @@ function Group({ name, value, className, children }: { name: string; value: stri
   )
 }
 
-/** 고른 모습의 시간과 값, 가장 빠른 시각 */
+/** 고른 모습의 시간과 값, 가장 빠른 예약 */
 function Order({ salon, artists, look }: { salon: Salon; artists: Artist[]; look: Look }) {
   const { calendar } = useVisits()
   const work = workOf(salon, { look: pickOf(look), serviceIds: [] })!
@@ -128,17 +128,17 @@ function Order({ salon, artists, look }: { salon: Salon; artists: Artist[]; look
           <span className="mt-1 block text-label text-soft-foreground">{spanLabel(work.minutes)}</span>
         </p>
       </div>
-      {extension ? <p className="mt-2 text-label text-muted-foreground">{extension.name} {won(extension.price)}을 더한 값이에요.</p> : null}
-      <div className={cn('mt-4 grid gap-2', first && 'grid-cols-[1fr_auto]')}>
-        <Button asChild className="h-13 px-5 text-body font-medium"><Link href={`${href}&step=time`}>이대로 예약</Link></Button>
+      {extension ? <p className="mt-2 text-label text-muted-foreground">{extension.name} {won(extension.price)} · {spanLabel(extension.minutes)} 포함</p> : null}
+      <div className={cn('mt-4 grid gap-2', first && 'min-[360px]:grid-cols-[1fr_auto]')}>
+        <Button asChild className="min-h-13 px-2 text-body max-sm:text-label font-medium"><Link href={`${href}&step=time`}>예약 날짜·시간 선택</Link></Button>
         {first && calendar ? (
-          <Link href={`${href}&artist=${first.artist.slug}&day=${first.day}&at=${clock(first.start)}&step=person`} className={cn('flex h-13 flex-col items-center justify-center rounded-pill border border-border-strong px-6 text-center text-label leading-tight tabular-nums transition-colors hover:border-foreground', focusRing)}>
-            <span className="block text-caption text-muted-foreground">가장 빠른 시각</span>
+          <Link href={`${href}&artist=${first.artist.slug}&day=${first.day}&at=${clock(first.start)}&step=time`} className={cn('flex min-h-13 flex-col items-center justify-center rounded-pill border border-border-strong px-3 text-center text-label leading-tight tabular-nums transition-colors hover:border-foreground', focusRing)}>
+            <span className="block text-caption text-muted-foreground">가장 빠른 예약</span>
             {dayWord(first.day, calendar.now.day)} {clockLabel(first.start)}
           </Link>
         ) : null}
       </div>
-      <p className="mt-3 text-caption text-muted-foreground">화면의 색은 실제 젤과 다를 수 있어요.</p>
+      <p className="mt-3 text-caption text-muted-foreground">화면과 실제 젤 색상은 다를 수 있어요.</p>
     </div>
   )
 }

@@ -12,27 +12,30 @@ import type { Draft } from './use-draft'
 export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
   const { look, serviceIds, work, artist, able, days, askedDay, day, times, time, go } = draft
   const photoOf = (id: string | null) => salon.designs.find((design) => design.id === id)?.image
+  const extras = addOns(salon)
   const [morning, afternoon] = [times.filter(({ start }) => start < 720), times.filter(({ start }) => start >= 720)]
   return (
     <>
-      <h1 className={pageTitle}>언제 오시겠어요?</h1>
-      {work ? <p className="mt-2 text-body text-soft-foreground">{spanLabel(work.minutes)}이 이어서 비는 시각만 보여요.</p> : null}
+      <h1 className={pageTitle}>예약 날짜·시간 선택</h1>
+      {work ? <p className="mt-2 text-body text-soft-foreground">총 {spanLabel(work.minutes)} · {won(work.price)}<br />선택한 시술을 모두 받을 수 있는 시간만 표시합니다.</p> : null}
       {look ? (
         <>
           <LookCard salon={salon} look={look} className="mt-6 lg:hidden" />
-          <div role="group" aria-label="함께 할 것" className="mt-6">
-            <h2 className="text-label text-muted-foreground">함께 할 것</h2>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {addOns(salon).map((service) => {
-                const on = serviceIds.includes(service.id)
-                return (
-                  <Button key={service.id} type="button" variant="outline" aria-pressed={on} onClick={() => go({ services: on ? serviceIds.filter((id) => id !== service.id) : [...serviceIds, service.id], at: null })} className={cn('h-12 gap-2.5 px-5 text-body font-normal', on ? 'border-foreground bg-foreground text-background hover:bg-foreground hover:text-background' : 'border-border')}>
-                    {service.name}<span className="text-label tabular-nums opacity-65">{service.minutes}분, {won(service.price)}</span>
-                  </Button>
-                )
-              })}
+          {extras.length ? (
+            <div role="group" aria-label="추가 시술" className="mt-6">
+              <h2 className="text-label text-muted-foreground">추가 시술</h2>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {extras.map((service) => {
+                  const on = serviceIds.includes(service.id)
+                  return (
+                    <Button key={service.id} type="button" variant="outline" aria-pressed={on} onClick={() => go({ services: on ? serviceIds.filter((id) => id !== service.id) : [...serviceIds, service.id], at: null })} className={cn('min-h-12 flex-wrap gap-2 px-4 text-body whitespace-normal font-normal', on ? 'border-foreground bg-foreground text-background hover:bg-foreground hover:text-background' : 'border-border')}>
+                      {service.name}<span className="text-label tabular-nums opacity-65">+{service.minutes}분 · +{won(service.price)}</span>
+                    </Button>
+                  )
+                })}
+              </div>
             </div>
-          </div>
+          ) : null}
         </>
       ) : null}
       {able.length > 1 ? (
@@ -52,8 +55,8 @@ export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
               >
                 {item && photoOf(item.designId) ? <span className={cn('ml-1.5 w-11', oval)}><Photo image={photoOf(item.designId)!} alt="" sizes="64px" className="aspect-[4/5] w-full" /></span> : null}
                 <span>
-                  <span className="block text-body font-medium">{item?.name ?? '누구든 좋아요'}</span>
-                  <span className="block text-caption font-normal text-muted-foreground">{item?.role ?? '빈 시각이 가장 많아요'}</span>
+                  <span className="block text-body font-medium">{item?.name ?? '담당자 미지정'}</span>
+                  <span className="block text-caption font-normal text-muted-foreground">{item?.role ?? '전체 예약 가능 시간'}</span>
                 </span>
               </Button>
             )
@@ -71,7 +74,7 @@ export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
             </>
           ) : (
             <p className="text-body text-muted-foreground xl:pt-3">
-              {askedDay ? `${dayLabel(askedDay.day)} ${askedDay.state === 'away' ? '이만큼 이어서 비는 시각이 없어요' : DAY_NOTE[askedDay.state]}. 다른 날을 골라 주세요.` : '날짜를 고르면 시각이 나와요.'}
+              {askedDay ? `${dayLabel(askedDay.day)} ${askedDay.state === 'away' ? '선택한 시술이나 담당자로 예약할 수 없습니다' : DAY_NOTE[askedDay.state]}. 다른 날짜를 선택해 주세요.` : '날짜를 선택하면 예약 가능한 시간을 확인할 수 있습니다.'}
             </p>
           )}
         </div>

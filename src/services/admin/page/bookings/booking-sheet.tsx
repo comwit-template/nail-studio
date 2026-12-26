@@ -40,10 +40,10 @@ function BookingDetail({ item }: { item: AdminBooking }) {
   const booking = useAdminBooking((state) => ({ busy: state.busy, actions: state.actions }))
   const [note, setNote] = useState(item.note)
   const rows = [
-    ['시각', `${dayLabel(item.day)} ${clockLabel(item.start)}`],
+    ['예약 일시', `${dayLabel(item.day)} ${clockLabel(item.start)}`],
     ...(item.design ? [['디자인', item.design], ['올려 본 모습', item.look]] : []),
     ['시술', item.services.join(' + ')],
-    ['걸리는 시간', spanLabel(item.minutes)],
+    ['소요 시간', spanLabel(item.minutes)],
     ['가격', won(item.price)],
     ['아티스트', item.artistName],
     ...item.answers.map(({ label, value }) => [label, value]),

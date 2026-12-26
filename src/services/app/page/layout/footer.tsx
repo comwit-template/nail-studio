@@ -32,7 +32,7 @@ export function Footer({ salon }: { salon: Salon }) {
             ))}
           </ul>
         </nav>
-        {sampleSite ? <p className="text-caption text-muted-foreground lg:col-span-3">견본 사이트예요. 매장과 아티스트, 가격, 예약 현황은 가상이고 사진은 AI로 만들었어요.</p> : null}
+        {sampleSite ? <p className="text-caption text-muted-foreground lg:col-span-3">체험용 사이트입니다. 매장 정보와 시술 가격, 예약 내역은 예시이며 사진은 AI로 만들었습니다.</p> : null}
       </div>
     </footer>
   )

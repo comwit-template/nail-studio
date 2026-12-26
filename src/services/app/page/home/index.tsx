@@ -15,7 +15,7 @@ export default function Home() {
   const { salon: info, artists } = salon.view.data
   return (
     <>
-      <Hero salon={info} artists={artists} />
+      <Hero salon={info} />
       <TryOn salon={info} artists={artists} />
       <Monthly salon={info} />
       <Note salon={info} />
@@ -29,7 +29,7 @@ function TryOn({ salon, artists }: { salon: Salon; artists: Artist[] }) {
   return (
     <section id="try" className={cn(container, 'scroll-mt-14 pt-16 md:pt-32')}>
       <LookStudio salon={salon} artists={artists} look={look} onChange={setLook}>
-        <Title en="Try it on">손끝에 올려 보기</Title>
+        <Title en="Try it on">네일 미리보기</Title>
       </LookStudio>
     </section>
   )
@@ -90,7 +90,7 @@ function Visit({ salon }: { salon: Salon }) {
         <Title en="Visit">오시는 길</Title>
         <p className="mt-8 text-body md:mt-12">{location.address}</p>
         <HoursTable hours={salon.hours} className="mt-5" />
-        <Link href="/location" className={cn(textLink, 'mt-3')}>찾아오는 법</Link>
+        <Link href="/location" className={cn(textLink, 'mt-3')}>교통·주차 안내</Link>
       </div>
       <div className={cn(oval, 'max-md:-mx-2 max-md:rounded-none')}><Photo image={location.image} alt={`${salon.koreanName} 입구`} sizes="(min-width: 768px) 52vw, 100vw" className="aspect-[3/2] w-full" /></div>
     </section>

@@ -15,7 +15,7 @@ export function LookCard({ salon, look, className }: { salon: Salon; look: Look;
       <p className="min-w-0">
         <span className="block text-title-md font-normal">{look.design.name}</span>
         <span className="mt-0.5 block text-label text-soft-foreground">{lookLabel(look)}</span>
-        <Link href={`/try?${lookQuery(look)}`} className={cn(textLink, '-mb-2')}>모습 바꾸기</Link>
+        <Link href={`/try?${lookQuery(look)}`} className={cn(textLink, '-mb-2')}>디자인 변경</Link>
       </p>
     </div>
   )

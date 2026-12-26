@@ -19,8 +19,8 @@ export default function Designs() {
   return (
     <div className={cn(container, 'pt-8 pb-24 md:pt-14 md:pb-40')}>
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-7">
-        <Title as="h1" en="Designs">마음에 드는 것을 누르면 손끝에 올려 볼 수 있어요</Title>
-        <div role="group" aria-label="시술로 나누어 보기" className="no-scrollbar -mx-5 flex max-w-[100vw] gap-1.5 overflow-x-auto px-5 md:mx-0 md:px-0">
+        <Title as="h1" en="Designs">디자인을 선택해 손 사진에서 확인해 보세요.</Title>
+        <div role="group" aria-label="시술별 필터" className="no-scrollbar -mx-5 flex max-w-[100vw] gap-1.5 overflow-x-auto px-5 md:mx-0 md:px-0">
           {[{ id: null, name: '전체' }, ...groups].map(({ id, name }) => (
             <Chip key={name} variant={serviceId === id ? 'solid' : 'outline'} aria-pressed={serviceId === id} onClick={() => setServiceId(id)} className="h-11 px-5 text-label font-medium">{name}</Chip>
           ))}

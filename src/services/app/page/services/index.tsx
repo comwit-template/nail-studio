@@ -23,30 +23,34 @@ export default function Services() {
         <Title as="h1" en="Price" className={cn(container, 'max-md:pt-6 md:absolute md:inset-x-0 md:bottom-0 md:pb-12')}>시술과 가격</Title>
       </div>
       <div className={cn(container, 'grid gap-10 pt-10 pb-24 md:pt-16 md:pb-36 lg:grid-cols-[1fr_20rem] lg:gap-24')}>
-        <ServicePicker salon={salon} value={ids} onChange={setIds} />
+        <div>
+          <p className="mb-5 text-body text-pretty text-soft-foreground lg:hidden">시술을 선택하면 총 소요 시간과 비용, 예약 가능한 시간대를 확인할 수 있습니다.</p>
+          <ServicePicker salon={salon} value={ids} onChange={setIds} />
+          {ids.length && !work ? <p role="status" className="mt-3 text-body lg:hidden">추가 시술은 기본 시술과 함께 선택해 주세요.</p> : null}
+        </div>
         <aside aria-label="고른 시술" aria-live="polite" className="hidden self-start lg:sticky lg:top-28 lg:block">
           {work ? (
             <>
               <h2 className="text-title-lg font-normal tracking-[-0.03em] text-balance">{servicesLabel(work.services)}</h2>
               <dl className="mt-4 border-t border-foreground text-body tabular-nums">
-                {[['걸리는 시간', spanLabel(work.minutes)], ['가격', won(work.price)]].map(([name, value]) => (
+                {[['총 소요 시간', spanLabel(work.minutes)], ['예상 비용', won(work.price)]].map(([name, value]) => (
                   <div key={name} className="flex justify-between border-b border-border py-3"><dt className="text-muted-foreground">{name}</dt><dd>{value}</dd></div>
                 ))}
               </dl>
-              <Button asChild className="mt-6 h-13 w-full text-body font-medium"><Link href={href}>시각 고르기</Link></Button>
+              <Button asChild className="mt-6 h-13 w-full text-body font-medium"><Link href={href}>날짜·시간 선택</Link></Button>
             </>
           ) : (
-            <p className="border-t border-foreground pt-4 text-body text-pretty text-soft-foreground">{ids.length ? '더하기는 다른 시술과 함께 받을 수 있어요. 받을 시술을 하나 골라 주세요.' : '받을 시술을 누르면 시간과 값을 더해 드려요. 그만큼 이어서 비는 시각을 바로 찾을 수 있어요.'}</p>
+            <p className="border-t border-foreground pt-4 text-body text-pretty text-soft-foreground">{ids.length ? '추가 시술은 기본 시술과 함께 선택해 주세요.' : '시술을 선택하면 총 소요 시간과 비용, 예약 가능한 시간대를 확인할 수 있습니다.'}</p>
           )}
         </aside>
       </div>
       {work ? (
-        <div className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-sticky mx-3 flex items-center gap-4 rounded-pill bg-foreground py-2 pr-2 pl-7 text-background md:bottom-4 lg:hidden">
+        <div className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-sticky mx-3 flex items-center gap-2 rounded-[2rem] bg-foreground py-2 pr-2 pl-5 text-background md:bottom-4 lg:hidden">
           <p className="min-w-0 flex-1 leading-snug tabular-nums">
             <span className="block truncate text-label font-medium">{servicesLabel(work.services)}</span>
-            <span className="block text-label opacity-75">{spanLabel(work.minutes)}, {won(work.price)}</span>
+            <span className="block text-label opacity-90">{spanLabel(work.minutes)}, {won(work.price)}</span>
           </p>
-          <Button asChild className="h-12 shrink-0 px-6 text-body font-medium"><Link href={href}>시각 고르기</Link></Button>
+          <Button asChild className="min-h-12 shrink-0 px-3 text-label font-medium"><Link href={href}>날짜·시간 선택</Link></Button>
         </div>
       ) : null}
     </div>

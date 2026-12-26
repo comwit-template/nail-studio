@@ -13,7 +13,7 @@ type Hours = Salon['hours']
 /** 매장이 여는 시간, 점심시간, 쉬는 날. 아티스트의 시간표는 이 안에서만 열린다. */
 export function HoursSection({ hours, onChange }: { hours: Hours; onChange(change: Partial<Hours>): void }) {
   return (
-    <AdminSection title="영업시간과 쉬는 날" description="여기서 닫은 시간은 모든 아티스트의 예약이 함께 닫혀요.">
+    <AdminSection title="영업시간과 쉬는 날" description="영업시간 외에는 모든 아티스트의 예약을 마감합니다.">
       <ul className="divide-y divide-border border-y border-border">
         {[1, 2, 3, 4, 5, 6, 0].map((day) => {
           const hour = hours.week[day]
@@ -48,7 +48,7 @@ export function HoursSection({ hours, onChange }: { hours: Hours; onChange(chang
           {(row, change) => (
             <>
               <TextInput label="날짜" value={row.day} placeholder="12-25" onChange={(day) => change({ day: day.trim() })} />
-              <TextInput label="까닭" value={row.name} onChange={(name) => change({ name })} />
+              <TextInput label="휴무 사유" value={row.name} onChange={(name) => change({ name })} />
             </>
           )}
         </RowsEditor>
@@ -61,10 +61,10 @@ export function BookingSection({ booking, onChange }: { booking: Salon['booking'
   return (
     <AdminSection title="예약 받기">
       <div className="grid gap-4 sm:grid-cols-2">
-        <NumberInput label="시각 간격" unit="분" value={booking.step} helperText="30이면 10:00, 10:30, 11:00으로 보여요." onChange={(step) => onChange({ step })} />
-        <NumberInput label="시술 뒤 정리 시간" unit="분" value={booking.buffer} helperText="이만큼 비운 뒤 다음 예약을 받아요." onChange={(buffer) => onChange({ buffer })} />
-        <NumberInput label="적어도 몇 분 뒤부터" unit="분" value={booking.lead} helperText="60이면 지금부터 한 시간 뒤부터 받아요." onChange={(lead) => onChange({ lead })} />
-        <NumberInput label="몇 달 뒤까지" unit="달" value={booking.months} onChange={(months) => onChange({ months })} />
+        <NumberInput label="예약 시간 간격" unit="분" value={booking.step} helperText="30분 간격이면 10:00, 10:30, 11:00 순으로 표시합니다." onChange={(step) => onChange({ step })} />
+        <NumberInput label="시술 뒤 정리 시간" unit="분" value={booking.buffer} helperText="정리 시간이 끝난 후부터 다음 예약을 받습니다." onChange={(buffer) => onChange({ buffer })} />
+        <NumberInput label="최소 예약 준비 시간" unit="분" value={booking.lead} helperText="60분으로 설정하면 지금부터 한 시간 후에 시작하는 시술부터 예약할 수 있습니다." onChange={(lead) => onChange({ lead })} />
+        <NumberInput label="예약 가능 기간" unit="달" value={booking.months} onChange={(months) => onChange({ months })} />
       </div>
     </AdminSection>
   )

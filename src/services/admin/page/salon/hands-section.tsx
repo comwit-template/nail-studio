@@ -10,11 +10,11 @@ import { coatOf, HandStage } from '@/services/app/_components'
 const FINGERS = ['엄지', '검지', '중지', '약지', '새끼']
 const SIZES = [['width', '너비', 2, 30], ['bed', '길이', 2, 40], ['angle', '기울기', -180, 180]] as const
 
-/** 올려 보기의 손. 사진을 바꾸면 손톱 다섯 자리도 함께 맞춘다. */
+/** 미리보기 손 사진. 사진을 바꾸면 손톱 다섯 자리도 함께 맞춘다. */
 export function HandsSection({ salon, onChange }: { salon: Salon; onChange(hands: Hand[]): void }) {
   const [first] = salon.hands
   return (
-    <AdminSection title="올려 보기의 손" description="맨손톱의 한 손을 손끝이 위로 가게, 흰 바탕에서 똑바로 내려다보고 찍은 사진이 맞아요. 사진을 바꾸면 손톱 자리도 다시 맞춰 주세요.">
+    <AdminSection title="미리보기 손 사진" description="흰 배경에 손을 놓고 손끝이 위를 향하도록 수직으로 촬영해 주세요. 사진을 교체하면 손톱 위치도 조정해 주세요.">
       <RowsEditor rows={salon.hands} noun="손" blank={(): Hand => ({ ...first, id: crypto.randomUUID().slice(0, 8), name: '' })} onChange={onChange}>
         {(hand, change) => (
           <>

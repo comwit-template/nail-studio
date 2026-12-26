@@ -120,7 +120,7 @@
    사진 속 타원은 넓은 사진에서 높이의 88%·너비의 36%, 휴대폰 사진에서 너비의 78%·높이의 82% 다. */
 @layer components {
   .hero {
-    --photo-w: clamp(16rem, (100svh - 17rem) / 1.5, min(100vw, 34rem));
+    --photo-w: clamp(16rem, (100svh - 19rem) / 1.5, min(100vw, 34rem));
     --photo-h: calc(var(--photo-w) * 1.5);
     --edge: 1.25rem;
     --type: min(calc((100vw - 2.5rem) * 0.8 / max(var(--left), var(--right))), calc(var(--photo-w) * 0.42));
@@ -152,7 +152,7 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    padding-block: 0.5rem 2rem;
+    padding-block: 2.5rem 2rem;
   }
   @media (width >= 48rem) {
     .hero {

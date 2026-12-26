@@ -17,7 +17,7 @@ export default function Try() {
   return (
     <div className={cn(container, 'pt-1 pb-10 md:pt-8 md:pb-28')}>
       <LookStudio salon={salon} artists={artists} look={look} onChange={change}>
-        <h1 className={cn(pageTitle, 'max-lg:sr-only')}>손끝에 올려 보기</h1>
+        <h1 className={cn(pageTitle, 'max-lg:sr-only')}>네일 미리보기</h1>
       </LookStudio>
     </div>
   )

@@ -35,10 +35,10 @@ function ReserveSteps({ view }: { view: SalonView }) {
     const phone = phoneSchema.safeParse(person.phone)
     const read = readAnswers(view.questions, person.answers)
     const found: PersonErrors = {
-      name: person.name.trim() ? undefined : '이름을 적어 주세요.',
+      name: person.name.trim() ? undefined : '이름을 입력해 주세요.',
       phone: phone.success ? undefined : '전화번호를 확인해 주세요.',
       answers: 'error' in read ? read.error : undefined,
-      agreed: person.agreed ? undefined : '동의해야 신청할 수 있어요.',
+      agreed: person.agreed ? undefined : '개인정보 수집 및 이용에 동의해 주세요.',
     }
     setErrors(found)
     const first = (['name', 'phone', 'answers', 'agreed'] as const).find((key) => found[key])

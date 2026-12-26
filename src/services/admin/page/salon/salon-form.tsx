@@ -14,7 +14,7 @@ import { MapPicker } from './map-picker'
 
 /** 어느 묶음이 잘못됐는지 사람이 읽는 이름으로 알려 준다. */
 const PLACES: Record<string, string> = {
-  name: '첫 화면', koreanName: '첫 화면', split: '첫 화면', hero: '첫 화면', services: '시술과 가격', extensionId: '시술과 가격', priceNote: '시술과 가격', priceImage: '시술과 가격', colors: '폴리시 색', designs: '디자인', hands: '올려 보기의 손', note: '매장의 말',
+  name: '첫 화면', koreanName: '첫 화면', split: '첫 화면', hero: '첫 화면', services: '시술과 가격', extensionId: '시술과 가격', priceNote: '시술과 가격', priceImage: '시술과 가격', colors: '폴리시 색', designs: '디자인', hands: '미리보기 손 사진', note: '매장의 말',
   space: '공간 사진', hours: '영업시간과 쉬는 날', booking: '예약 받기', guides: '오시기 전에', location: '오시는 길', contact: '연락처',
 }
 const KINDS = { choice: '고르기', text: '적기' } as const
@@ -42,7 +42,7 @@ export function SalonForm({ initial, busy, onSave }: { initial: SalonContent; bu
       return setError(`${PLACES[String(issue.path[0])] ?? ''}: ${issue.message}`)
     }
     const asked = questionsSchema.safeParse(questions.map((question) => ({ ...question, options: question.kind === 'choice' ? filled(question.options) : [] })))
-    if (!asked.success) return setError(`예약할 때 묻는 것: ${asked.error.issues[0].message}`)
+    if (!asked.success) return setError(`예약 시 추가 질문: ${asked.error.issues[0].message}`)
     setError(null)
     await onSave({ salon: parsed.data, questions: asked.data })
   }
@@ -65,14 +65,14 @@ export function SalonForm({ initial, busy, onSave }: { initial: SalonContent; bu
       <CareSection salon={salon} onChange={put} />
       <HandsSection salon={salon} onChange={(hands) => put({ hands })} />
 
-      <AdminSection title="예약할 때 묻는 것" description="이름과 전화번호, 하고 싶은 말은 늘 물어요.">
+      <AdminSection title="예약 시 추가 질문" description="이름, 전화번호, 요청사항은 기본 항목입니다.">
         <RowsEditor rows={questions} noun="질문" blank={() => ({ id: null, label: '', kind: 'choice' as const, options: ['', ''], required: false })} onChange={setQuestions}>
           {(question, change) => (
             <>
               <TextInput label="질문" value={question.label} onChange={(label) => change({ label })} />
               <PickChips label="답하는 방법" options={Object.values(KINDS)} value={KINDS[question.kind]} onChange={(label) => change({ kind: label === KINDS.choice ? 'choice' : 'text' })} />
               {question.kind === 'choice' ? <TextInput label="고를 것" multiline helperText="한 줄에 하나씩 적어 주세요." value={question.options.join('\n')} onChange={(value) => change({ options: value.split('\n') })} /> : null}
-              <Label className="flex min-h-11 items-center gap-2.5 self-end text-label"><Checkbox checked={question.required} onCheckedChange={(required) => change({ required: required === true })} /> 꼭 답해야 해요</Label>
+              <Label className="flex min-h-11 items-center gap-2.5 self-end text-label"><Checkbox checked={question.required} onCheckedChange={(required) => change({ required: required === true })} /> 필수 응답</Label>
             </>
           )}
         </RowsEditor>

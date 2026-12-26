@@ -86,12 +86,12 @@ export function startsOn(sheet: DaySheet, minutes: number, rule: TimeRule, now: 
 /** 이 시각에 시작할 수 없으면 까닭을, 있으면 null 을 준다. 서버가 저장하기 전에 본다. */
 export function startProblem(sheet: DaySheet | undefined, start: Minute, minutes: number, rule: TimeRule, now: Now): string | null {
   if (!sheet) return '아직 예약을 받지 않는 날이에요.'
-  if (sheet.day < now.day || (sheet.day === now.day && start < now.minute + rule.lead)) return '이미 지났거나 너무 가까운 시각이에요. 조금 뒤의 시각을 골라 주세요.'
+  if (sheet.day < now.day || (sheet.day === now.day && start < now.minute + rule.lead)) return '이미 지났거나 시작 시간이 너무 가까운 예약입니다. 더 늦은 시간을 선택해 주세요.'
   if (!sheet.windows.length) return '시술이 없는 날이에요. 다른 날을 골라 주세요.'
   const window = sheet.windows.find(([from, to]) => from <= start && start < to)
-  if (!window || start + minutes > window[1]) return '시술 시간에 맞지 않는 시각이에요. 다시 골라 주세요.'
-  if ((start - window[0]) % rule.step) return '시각을 다시 골라 주세요.'
-  return startsOn(sheet, minutes, rule, now).includes(start) ? null : '방금 찬 시각이에요. 다른 시각을 골라 주세요.'
+  if (!window || start + minutes > window[1]) return '시술 시간에 맞지 않는 일정입니다. 다른 시간을 선택해 주세요.'
+  if ((start - window[0]) % rule.step) return '예약 시간을 다시 선택해 주세요.'
+  return startsOn(sheet, minutes, rule, now).includes(start) ? null : '해당 시간은 마감됐습니다. 다른 시간을 선택해 주세요.'
 }
 
 /**

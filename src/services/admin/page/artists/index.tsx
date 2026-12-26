@@ -26,7 +26,7 @@ export default function AdminArtists() {
   const { data, isSuccess, isError, error } = artist.artists
   return (
     <AdminPage>
-      <AdminPageHeader title="아티스트와 시간표" action={<Button type="button" className="h-11 px-5" onClick={() => setEditing({ id: null, artist: blank() })}><PlusIcon /> 아티스트 더하기</Button>} />
+      <AdminPageHeader title="아티스트와 시간표" action={<Button type="button" className="h-11 px-5" onClick={() => setEditing({ id: null, artist: blank() })}><PlusIcon /> 아티스트 추가</Button>} />
       {isError ? <p role="alert" className="text-body text-destructive">{error}</p> : null}
       <ul className="space-y-4">
         {!isSuccess && !isError ? [0, 1, 2].map((index) => <li key={index}><Skeleton className="h-44 w-full rounded-card" /></li>) : null}
@@ -55,7 +55,7 @@ export default function AdminArtists() {
                   ))}
                 </ul>
                 <div className="mt-4 flex flex-1 items-end justify-end">
-                  <Button type="button" variant="outline" className="h-11 bg-card px-5" onClick={() => setEditing({ id, artist: item })} aria-label={`${item.name} 고치기`}>고치기</Button>
+                  <Button type="button" variant="outline" className="h-11 bg-card px-5" onClick={() => setEditing({ id, artist: item })} aria-label={`${item.name} 수정`}>수정</Button>
                 </div>
               </div>
             </li>
@@ -65,7 +65,7 @@ export default function AdminArtists() {
       <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <SheetContent side="right" glassVariant="frosted" className="flex w-full flex-col gap-0 bg-background p-0 sm:max-w-2xl">
           <SheetHeader className="border-b border-border px-6 py-5">
-            <SheetTitle className="text-title-lg">{editing?.id ? `${editing.artist.name} 고치기` : '아티스트 더하기'}</SheetTitle>
+            <SheetTitle className="text-title-lg">{editing?.id ? `${editing.artist.name} 수정` : '아티스트 추가'}</SheetTitle>
             <SheetDescription className="sr-only">저장하면 사이트에 바로 보여요.</SheetDescription>
           </SheetHeader>
           {editing ? <ArtistForm key={editing.id} id={editing.id} initial={editing.artist} onClose={() => setEditing(null)} /> : null}

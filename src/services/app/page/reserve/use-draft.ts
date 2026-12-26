@@ -6,7 +6,7 @@ import { artistsFor, pickOf, readLook, visitDays, visitTimes, workOf, type Look,
 
 export const STEPS = ['work', 'time', 'person', 'confirm'] as const
 export type Step = (typeof STEPS)[number]
-export const STEP_NAMES: Record<Step, string> = { work: '디자인', time: '시각', person: '예약자', confirm: '확인' }
+export const STEP_NAMES: Record<Step, string> = { work: '시술', time: '예약 시간', person: '예약자', confirm: '확인' }
 
 type Change = {
   look?: Look | null
@@ -32,7 +32,7 @@ export function useDraft({ salon, artists }: SalonView, calendar: VisitCalendar 
   const by: 'design' | 'service' = !look && params.has('services') ? 'service' : 'design'
   const work = workOf(salon, { look: look && pickOf(look), serviceIds })
   const able = artistsFor(artists, { work, artist: null })
-  /** 첫 화면의 시각에서 온 분. 고른 일을 맡지 않으면 아래의 artist 에서는 빠진다. */
+  /** 미리보기에서 가장 빠른 예약을 선택한 경우. 고른 일을 맡지 않으면 아래의 artist 에서는 빠진다. */
   const asked = artists.find(({ slug }) => slug === params.get('artist')) ?? null
   /** 고른 아티스트. null 이면 누구든 괜찮다. */
   const artist = able.find(({ id }) => id === asked?.id) ?? null

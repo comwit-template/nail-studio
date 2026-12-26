@@ -11,17 +11,19 @@ export function ConfirmStep({ visit, person, questions }: { visit: { work: Work;
   const rows = [
     ...(work.look ? [['디자인', `${work.look.design.name} (${lookLabel(work.look)})`]] : []),
     ['시술', servicesLabel(work.services)],
-    ['걸리는 시간', spanLabel(work.minutes)],
+    ['소요 시간', spanLabel(work.minutes)],
     ['아티스트', `${artist.name} ${artist.role}`],
-    ['시각', `${dayLabel(day)} ${clockLabel(start)}`],
-    ['가격', won(work.price)],
+    ['예약 일시', `${dayLabel(day)} ${clockLabel(start)}`],
+    ['예상 비용', won(work.price)],
     ['예약자', [person.name, person.phone].filter(Boolean).join(' · ')],
     ...questions.flatMap(({ id, label }) => (person.answers[id] ? [[label, person.answers[id]]] : [])),
-    ...(person.memo.trim() ? [['미리 하고 싶은 말', person.memo]] : []),
+    ...(person.memo.trim() ? [['요청사항', person.memo]] : []),
   ]
   return (
     <>
-      <h1 className={pageTitle}>이대로 신청할까요?</h1>
+      <h1 className={pageTitle}>예약 내용 확인</h1>
+      {sampleSite ? <p className="mt-6 bg-primary-surface px-4 py-3 text-label text-primary-surface-foreground">체험 내역은 이 브라우저에만 남습니다. 실제 매장에는 접수되지 않습니다.</p> : <p className="mt-3 max-w-xl text-body text-pretty text-soft-foreground">매장에서 전화나 문자로 예약 확정 여부를 안내합니다. 확정 전에는 예약 확인 화면에서 신청을 취소할 수 있습니다. 확정 후 변경이나 취소는 매장으로 전화해 주세요.</p>}
+      <p className="mt-6 max-w-xl text-body text-pretty text-soft-foreground">손톱 상태에 따라 비용이 달라지면 시술 전에 안내합니다. 결제는 시술 후 매장에서 받습니다.</p>
       <dl className="mt-7 border-t border-foreground">
         {rows.map(([name, value]) => (
           <div key={name} className="grid gap-0.5 border-b border-border py-3.5 sm:grid-cols-[11rem_1fr] sm:gap-6">
@@ -30,8 +32,6 @@ export function ConfirmStep({ visit, person, questions }: { visit: { work: Work;
           </div>
         ))}
       </dl>
-      <p className="mt-6 max-w-xl text-body text-pretty text-soft-foreground">매장에서 확인하고 전화나 문자로 확정을 알려 드려요. 가격은 손톱 상태에 따라 달라질 수 있고, 달라지면 시작하기 전에 말씀드려요. 돈은 마친 뒤 매장에서 내요.</p>
-      {sampleSite ? <p className="mt-6 bg-primary-surface px-4 py-3 text-label text-primary-surface-foreground">지금은 견본이라 신청해도 매장에 접수되지 않고 이 브라우저에만 남아요.</p> : null}
     </>
   )
 }

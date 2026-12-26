@@ -120,7 +120,7 @@ describe('첫 화면과 예약 달력은 같은 날을 같은 말로 보여 준�
       }
     }
   })
-  it('첫 화면의 가장 빠른 시각은 가능한 첫날에 있고 그대로 예약 화면에도 있다', async () => {
+  it('시술 선택 전 가장 빠른 시간은 가능한 첫날에 있고 그대로 예약 화면에도 있다', async () => {
     const { artists: views } = await sampleSalonApi.find()
     for (const now of openDays) {
       const calendar = sampleCalendar(now)
@@ -144,9 +144,25 @@ describe('첫 화면과 예약 달력은 같은 날을 같은 말로 보여 준�
       }
     }
   })
+  it('긴 라일락 자석은 팁 연장과 젤 제거를 반영한 시간과 비용으로 예약한다', async () => {
+    const { artists: views } = await sampleSalonApi.find()
+    const design = salon.designs.find(({ id }) => id === 'magnet')!
+    const work = designWork(salon, design)
+    expect(work).toMatchObject({ minutes: 130, price: 119000 })
+    const withRemoval = workOf(salon, { look: pickOf(work.look!), serviceIds: ['remove'] })!
+    expect(withRemoval).toMatchObject({ minutes: 150, price: 129000 })
+    const calendar = sampleCalendar(openDays[0])
+    for (const choice of [work, withRemoval]) {
+      const first = firstOpening(salon, views, calendar, choice)!
+      const pick = { work: choice, artist: null }
+      expect(first.day).toBe(visitDays(salon, views, calendar, pick).find(({ state }) => state === 'open')!.day)
+      expect(visitTimes(salon, views, calendar, pick, first.day)[0]).toEqual({ start: first.start, artist: first.artist })
+    }
+  })
   it('화면은 하루의 상태를 직접 계산하지 않는다', () => {
     const read = (file: string) => readFileSync(`src/services/app/${file}`, 'utf8')
-    expect(read('page/home/hero.tsx')).toContain('firstOpening(salon, artists, calendar, null)')
+    expect(read('page/home/hero.tsx')).not.toContain('firstOpening')
+    expect(read('_components/look-studio.tsx')).toContain('firstOpening(salon, artists, calendar, work)')
     expect(read('page/reserve/use-draft.ts')).toContain('visitDays(salon, artists, calendar')
     for (const file of ['page/home/hero.tsx', 'page/reserve/use-draft.ts', '_components/visit-calendar.tsx', '_components/look-studio.tsx', 'page/reserve/time-step.tsx'])
       expect(read(file), file).not.toMatch(/dayState|startsOn|'마감'|'휴무'/)
@@ -170,7 +186,7 @@ describe('견본 예약', () => {
     }
     const made = await sampleBooking.create(input)
     expect(made).toMatchObject({ artistName: artist.name, design: work.look!.design.name, status: 'requested', phone: '010-0000-0000', minutes: work.minutes, price: work.price })
-    await expect(sampleBooking.create(input)).rejects.toThrow('방금 찬')
+    await expect(sampleBooking.create(input)).rejects.toThrow('해당 시간은 마감')
     // 시술과 정리 시간이 끝나는 시각까지 그 아티스트의 칸이 찬다.
     const sheet = (await sampleBooking.calendar()).artists[artist.id].find(({ day }) => day === before.day)!
     const until = start + work.minutes + info.booking.buffer
@@ -189,8 +205,8 @@ describe('견본 예약', () => {
       name: '김결', phone: '01000000000', memo: '', answers: {}, agreed: true as const,
     })
     await expect(sampleBooking.create(input(other))).rejects.toThrow('받지 않는 시술')
-    await expect(sampleBooking.create({ ...input(mine), minutes: 10 })).rejects.toThrow('시간이나 값이 바뀌었어요')
-    await expect(sampleBooking.create({ ...input(mine), price: 0 })).rejects.toThrow('시간이나 값이 바뀌었어요')
+    await expect(sampleBooking.create({ ...input(mine), minutes: 10 })).rejects.toThrow('시간이나 비용이 변경됐습니다')
+    await expect(sampleBooking.create({ ...input(mine), price: 0 })).rejects.toThrow('시간이나 비용이 변경됐습니다')
     await expect(sampleBooking.create({ ...input(mine), agreed: false as true })).rejects.toThrow('개인정보')
   })
   it('아무 데도 요청을 보내지 않는다', async () => {
