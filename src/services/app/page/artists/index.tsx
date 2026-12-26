@@ -37,7 +37,7 @@ export default function Artists() {
       </nav>
       <div className={cn('mt-4 grid items-start gap-x-14 gap-y-3 md:mt-10', design && 'md:grid-cols-[1fr_1.1fr]')}>
         <div className={cn('flex items-center gap-4 md:gap-6', design && 'md:col-start-2')}>
-          <Portrait artist={artist} className="w-20 md:w-28" />
+          <Portrait artist={artist} className="w-[clamp(3rem,30svh-10rem,5rem)] md:w-28" />
           <div>
             <h1 className={pageTitle}>{artist.name} <span className="text-body text-soft-foreground">{artist.role}</span></h1>
             <p className="mt-1 text-body text-pretty md:mt-3">{artist.line}</p>

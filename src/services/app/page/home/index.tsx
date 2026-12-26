@@ -28,8 +28,8 @@ function Artists({ salon, artists }: { salon: Salon; artists: Artist[] }) {
   const consult = salon.services.some((item) => item.kind === 'consult' && artists.some((artist) => artist.serviceIds.includes(item.id)))
   if (!artists.length) return null
   return (
-    <section className={cn(container, 'mt-6 md:mt-12 lg:mt-2')}>
-      <div className="grid items-center gap-3 border-t border-border-strong pt-3 lg:grid-cols-[1fr_2.65fr] lg:gap-x-7 lg:gap-y-1 lg:pt-6">
+    <section className={cn(container, 'mt-6 md:mt-12 lg:mt-2', sampleSite && 'max-sm:[@media(max-height:45rem)]:mt-2')}>
+      <div className={cn('grid items-center gap-3 border-t border-border-strong pt-3 lg:grid-cols-[1fr_2.65fr] lg:gap-x-7 lg:gap-y-1 lg:pt-6', sampleSite && 'max-sm:[@media(max-height:45rem)]:gap-y-1.5')}>
         <div className="lg:self-end">
           <h2 className="text-[1.375rem] font-normal tracking-[-0.035em] text-pretty break-keep md:text-[1.625rem]">{consult ? '디자인은 매장에서 정해도 돼요' : '네일 아티스트'}</h2>
           <p className="mt-1 text-body text-pretty text-soft-foreground">{salon.hero.text || (consult ? '마음에 드는 아티스트와 먼저 상담하세요.' : '아티스트별 시술과 가격을 확인하세요.')}</p>
@@ -41,7 +41,7 @@ function Artists({ salon, artists }: { salon: Salon; artists: Artist[] }) {
             return (
               <li key={artist.id}>
                 <Link href={artistLink(artist)} className={cn('group block text-center lg:flex lg:items-center lg:gap-3 lg:text-left', focusRing)}>
-                  <span className={cn('relative mx-auto block w-full max-w-44 shrink-0 empty:hidden lg:mx-0 lg:w-[54%]', preview && 'aspect-[4/5]')}>
+                  <span className={cn('relative mx-auto block w-full max-w-44 shrink-0 empty:hidden lg:mx-0 lg:w-[54%]', preview && 'aspect-[4/5]', sampleSite && 'max-sm:max-w-[clamp(3rem,70svh-27rem,11rem)]')}>
                     <Portrait artist={artist} className={preview ? 'w-[68%]' : 'w-full'} />
                     {design ? (
                       <span className={cn('block only:w-full not-only:absolute not-only:right-0 not-only:bottom-0 not-only:ring-[3px] not-only:ring-background', preview ? 'w-[74%]' : 'not-only:w-[45%]', oval)}>
