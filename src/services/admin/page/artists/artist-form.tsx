@@ -10,7 +10,7 @@ import { Switch } from '@/lib/components/ui/switch'
 import { TimePicker } from '@/lib/components/ui/time-picker'
 import { canDo, designWork, artistSchema, type ArtistInput } from '@/lib/salon'
 import { fieldErrors } from '@/lib/form-errors'
-import { RowsEditor, TextInput } from '@/services/admin/_components'
+import { ImageField, RowsEditor, TextInput } from '@/services/admin/_components'
 import { useAdminSalon } from '@/services/admin/state/salon'
 import { useAdminArtist } from '@/services/admin/state/artist'
 
@@ -45,21 +45,26 @@ export function ArtistForm({ id, initial, onClose }: { id: string | null; initia
           <TextInput label="직함" value={artist.role} onChange={(role) => set({ role })} error={errors.role} />
           <div className="sm:col-span-2"><TextInput label="한 줄 소개" value={artist.line} onChange={(line) => set({ line })} error={errors.line} /></div>
         </div>
+        <div>
+          <ImageField label="프로필 사진 (선택, 세로 4:5)" image={artist.portrait ?? null} removable onChange={(portrait) => set({ portrait })} />
+          <p className="mt-2 text-body-sm text-muted-foreground">본인이 공개에 동의한 사진만 올려 주세요.</p>
+        </div>
         <Picks label="하는 시술" items={info?.services ?? []} value={artist.serviceIds} error={errors.serviceIds} onChange={(serviceIds) => set({ serviceIds })} />
         <Picks label="대표 디자인" help="담당 시술에 맞는 디자인 중 첫 화면에 표시할 사진을 고르세요." items={designs ?? []} value={artist.designId ? [artist.designId] : []} onChange={(ids) => set({ designId: ids.at(-1) ?? null })} />
         <Picks label="추가 디자인 사진" help="매장 정보에서 사진을 등록한 뒤 담당 디자인을 고르세요." items={designs?.filter(({ id }) => id !== artist.designId) ?? []} value={artist.portfolioIds ?? []} onChange={(portfolioIds) => set({ portfolioIds })} />
-        <section>
+        {id ? <section>
           <h3 className="text-label font-semibold">공개할 고객 후기</h3>
           <p className="my-3 text-body-sm text-muted-foreground">고객이 공개에 동의한 실제 후기만 등록합니다. 이름과 연락처, 계정 등 개인을 알아볼 수 있는 정보는 삭제해 주세요.</p>
-          <RowsEditor rows={artist.reviews ?? []} noun="후기" blank={() => ({ body: '', approved: false })} onChange={(reviews) => set({ reviews })}>
+          <RowsEditor rows={artist.reviews ?? []} noun="후기" blank={() => ({ bookingCode: '', body: '', approved: false })} onChange={(reviews) => set({ reviews })}>
             {(row, change) => (
               <div className="space-y-2 sm:col-span-2">
+                <TextInput label="시술을 마친 예약번호" helperText="상담만 받은 예약은 제외합니다. 예약번호는 매장에서만 확인합니다." value={row.bookingCode} onChange={(bookingCode) => change({ bookingCode, approved: false })} />
                 <TextInput multiline label="익명 후기 (250자 이내)" value={row.body} onChange={(body) => change({ body, approved: false })} />
                 <Label className="flex min-h-11 items-center gap-2"><Checkbox checked={row.approved} onCheckedChange={(checked) => change({ approved: checked === true })} />개인정보 삭제 및 공개 동의 확인</Label>
               </div>
             )}
           </RowsEditor>
-        </section>
+        </section> : null}
         <fieldset>
           <legend className="text-label font-semibold">일하는 시간</legend>
           <p className="mt-1 text-body-sm text-muted-foreground">매장이 쉬는 날은 저절로 빠져요. 하루만 쉴 때는 시간 막기에서 정해 주세요.</p>

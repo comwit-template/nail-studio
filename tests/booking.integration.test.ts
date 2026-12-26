@@ -396,12 +396,25 @@ describe('담당 아티스트와 방문 상담', () => {
   })
   it('동의하지 않은 후기와 연락처는 저장하지 않는다', async () => {
     const { id, ...artist } = (await adminArtist.findAll())[0]
+    const visit = await book('ga', '10:00')
+    const bookingCode = visit.code
+    const reviews = [{ body: '익명 본문 테스트', approved: true, bookingCode }]
+    const save = () => adminArtist.save(id, { ...artist, reviews })
+    await expect(save()).rejects.toThrow()
+    await adminBooking.setStatus(visit.id, 'requested', 'confirmed')
+    await adminBooking.setStatus(visit.id, 'confirmed', 'done')
+    await expect(save()).rejects.toThrow()
+    vi.setSystemTime(new Date(Date.now() + 5 * 86400000))
     for (const [body, approved] of [['공개 전', false], ['연락처 010-0000-0000', true], ['@account', true]] as const)
-      await expect(adminArtist.save(id, { ...artist, reviews: [{ body, approved }] })).rejects.toThrow()
-    const reviews = [{ body: '익명 본문 테스트', approved: true }]
-    await adminArtist.save(id, { ...artist, reviews })
-    expect((await salon.find()).artists[0].reviews).toEqual(reviews)
-    await adminArtist.save(id, { ...artist, reviews: [] })
+      await expect(adminArtist.save(id, { ...artist, reviews: [{ body, approved, bookingCode }] })).rejects.toThrow()
+    await expect(adminArtist.save(id, { ...artist, reviews: [...reviews, ...reviews] })).rejects.toThrow()
+    await save()
+    const shown = (await salon.find()).artists[0]
+    expect(shown.reviews).toEqual([{ body: reviews[0].body }])
+    expect(JSON.stringify(shown)).not.toContain(bookingCode)
+    await adminBooking.setStatus(visit.id, 'done', 'confirmed')
     expect((await salon.find()).artists[0].reviews).toEqual([])
+    await adminArtist.save(id, { ...artist, reviews: [] })
+    vi.useRealTimers()
   })
 })

@@ -12,7 +12,7 @@ export default function BookingPage() {
   const salon = useSalon((state) => ({ view: state.view.suspend() }))
   const booking = useBooking((state) => ({ shown: state.shown }))
   if (!salon.view.data) return null
-  if (booking.shown) return <BookingCard booking={booking.shown} salon={salon.view.data.salon} />
+  if (booking.shown) return <BookingCard artist={salon.view.data.artists.find(({ id }) => id === booking.shown?.artistId)} booking={booking.shown} salon={salon.view.data.salon} />
   return (
     <div className={cn(container, 'grid gap-12 pt-8 pb-20 sm:pt-14 sm:pb-28 lg:grid-cols-[26rem_1fr] lg:gap-20')}>
       <div>

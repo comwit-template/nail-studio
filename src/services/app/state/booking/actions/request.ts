@@ -35,9 +35,9 @@ export const requestActions = action<BookingActions>(({ state }) => {
 
     async cancel({ code, phone }: Booking) {
       const ok = await popup.confirm({
-        title: sampleSite ? '체험 예약을 취소할까요?' : '예약 신청을 취소할까요?',
-        description: sampleSite ? '이 브라우저의 체험 내역에 취소로 표시합니다.' : '취소 후에는 다른 고객이 같은 시간을 예약할 수 있습니다.',
-        confirmText: sampleSite ? '체험 예약 취소' : '신청 취소',
+        title: sampleSite ? '저장한 예약을 취소할까요?' : '예약 신청을 취소할까요?',
+        description: sampleSite ? '이 브라우저에 저장한 내역에 취소로 표시합니다.' : '취소 후에는 다른 고객이 같은 시간을 예약할 수 있습니다.',
+        confirmText: sampleSite ? '저장한 예약 취소' : '신청 취소',
         cancelText: '예약 유지',
         destructive: true,
       })

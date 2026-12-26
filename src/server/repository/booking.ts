@@ -47,6 +47,14 @@ export async function findById(id: string): Promise<BookingRow | null> {
   return row ? flat(row) : null
 }
 
+// bookings_code_uq로 한 번에 조회한다. 고객 이름과 전화번호를 가져오지 않는다.
+export async function reviewVisits(codes: string[]) {
+  if (!codes.length) return []
+  const db = await getDb()
+  const { code, resourceId, status, lines, endsAt } = bookings
+  return db.select({ code, resourceId, status, lines, endsAt }).from(bookings).where(inArray(code, codes))
+}
+
 export async function findByCode(code: string, phone: string): Promise<BookingRow | null> {
   const db = await getDb()
   const [row] = await db

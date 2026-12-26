@@ -7,7 +7,7 @@ import type { Salon } from '@/lib/salon'
 import { focusRing } from '@/lib/interaction'
 import { cn } from '@/lib/utils'
 import { container } from '@/services/app/_components'
-import { menu } from './menu'
+import { menu, visitLabel } from './menu'
 
 const onScroll = (update: () => void) => {
   addEventListener('scroll', update, { passive: true })
@@ -29,13 +29,13 @@ export function Header({ salon }: { salon: Salon }) {
       <div className={cn(container, 'grid h-15 grid-cols-[1fr_auto_1fr] items-center md:h-18')}>
         <nav aria-label="주요 메뉴" className="flex gap-7 max-md:contents lg:gap-9">
           {menu.slice(0, 3).map(({ href, label }) => item(href, label, 'max-md:hidden'))}
-          <span className="md:hidden">{item('/location', '오시는 길')}</span>
+          <span className="md:hidden">{item('/location', visitLabel)}</span>
         </nav>
         <Link href="/" aria-label={`${salon.name} ${salon.koreanName} 첫 화면`} tabIndex={quiet ? -1 : undefined} className={cn('flex min-h-11 items-center font-serif text-[1.625rem] leading-none tracking-[0.02em] transition-opacity duration-slow', quiet && 'pointer-events-none opacity-0', focusRing)}>
           {salon.name}
         </Link>
         <div className="flex items-center justify-end gap-7 lg:gap-9">
-          {item('/location', '오시는 길', 'max-md:hidden')}
+          {item('/location', visitLabel, 'max-md:hidden')}
           {item('/booking', '예약 확인')}
           <Link href="/reserve" className={cn('flex h-10 items-center rounded-pill bg-foreground px-6 text-label font-medium text-background transition-colors hover:bg-primary max-md:hidden', focusRing)}>예약</Link>
         </div>

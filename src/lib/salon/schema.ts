@@ -191,8 +191,10 @@ export const artistSchema = z.object({
   line: text(60, '한 줄 소개'),
   /** 이름 옆에 보이는 대표 디자인 */
   designId: itemId.nullable(),
+  portrait: imageSchema.nullable().optional(),
   portfolioIds: z.array(itemId).max(60).optional(),
   reviews: z.array(z.object({
+    bookingCode: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{4}-?[A-Z0-9]{4}$/, '후기에 방문 완료한 예약번호를 입력해 주세요.').transform((code) => code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code),
     body: text(250, '후기').refine(anonymousReview, '후기에서 숫자, 연락처, 주소와 계정 정보를 빼 주세요.'),
     approved: z.boolean().refine(value => value, '개인정보를 지우고 고객의 공개 동의를 확인해 주세요.'),
   })).max(12, '후기는 열두 개까지 등록할 수 있습니다.').optional(),

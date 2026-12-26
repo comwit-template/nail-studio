@@ -1,5 +1,6 @@
 export { VisitCalendar } from './visit-calendar'
 export { PageBones } from './bones'
+export { Portrait } from './portrait'
 export { Photo } from './photo'
 export { Picture } from './picture'
 export { Title } from './title'

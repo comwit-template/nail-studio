@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { CheckIcon, CopyIcon, ExternalLinkIcon, PhoneIcon } from '@comwit/ui/icons'
 import { Button } from '@/lib/components/ui/button'
 import { toast } from '@/lib/components/ui/toast'
+import { sampleSite } from '@/lib/site-mode'
 import { cn } from '@/lib/utils'
 import { container, HoursTable, Photo, sectionTitle, Title } from '@/services/app/_components'
 import { useSalon } from '@/services/app/state/salon'
@@ -15,7 +16,8 @@ export default function Location() {
   const { location, contact, name, koreanName, hours, guides, space } = salon.view.data.salon
   return (
     <div className={cn(container, 'pt-8 pb-24 md:pt-14 md:pb-40')}>
-      <Title as="h1" en="Visit">오시는 길</Title>
+      <Title as="h1" en={sampleSite ? 'Hours' : 'Visit'}>{sampleSite ? '영업시간' : '오시는 길'}</Title>
+      {!sampleSite ? (
       <div className="mt-9 grid gap-9 md:mt-16 md:grid-cols-[1.8fr_1fr] md:gap-14">
         <div className="relative self-start max-md:-mx-5">
           <Photo image={location.map} alt="약도" eager sizes="(min-width: 768px) 67vw, 100vw" className="aspect-[3/2] w-full" />
@@ -36,9 +38,10 @@ export default function Location() {
           <Guides rows={location.guides} className="mt-8" />
         </div>
       </div>
-      <div className="grid gap-14 pt-20 md:grid-cols-2 md:gap-20 md:pt-32">
+      ) : null}
+      <div className={cn("grid gap-14 md:grid-cols-2 md:gap-20", sampleSite ? 'pt-8 md:pt-14' : 'pt-20 md:pt-32')}>
         <section>
-          <h2 className={sectionTitle}>영업시간</h2>
+          {!sampleSite ? <h2 className={sectionTitle}>영업시간</h2> : null}
           <HoursTable hours={hours} className="mt-5" />
         </section>
         <section>
@@ -46,7 +49,7 @@ export default function Location() {
           <Guides rows={guides} className="mt-5" />
         </section>
       </div>
-      <ul className="grid gap-x-8 gap-y-10 pt-20 md:grid-cols-2 md:pt-32">
+      {!sampleSite ? <ul className="grid gap-x-8 gap-y-10 pt-20 md:grid-cols-2 md:pt-32">
         {[{ name: '매장 입구', text: '', image: location.image }, ...space].map((scene) => (
           <li key={scene.name}>
             <Photo image={scene.image} alt={`${koreanName} ${scene.name}`} sizes="(min-width: 768px) 48vw, 100vw" className="aspect-[3/2] w-full max-md:-mx-5 max-md:w-[calc(100%+2.5rem)] max-md:max-w-none" />
@@ -58,7 +61,7 @@ export default function Location() {
             ) : null}
           </li>
         ))}
-      </ul>
+      </ul> : null}
     </div>
   )
 }

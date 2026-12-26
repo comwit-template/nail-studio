@@ -8,7 +8,7 @@ import type { Draft, Step } from './use-draft'
 
 export type BarProps = { step: Step; ready: boolean; busy: boolean; draft: Draft; onNext(): void }
 
-const NEXT: Record<Step, string> = { work: '날짜·시간 선택', time: '예약자 정보 입력', person: '예약 내용 확인', confirm: sampleSite ? '예약 체험하기' : '예약 신청' }
+const NEXT: Record<Step, string> = { work: '날짜·시간 선택', time: '예약자 정보 입력', person: '예약 내용 확인', confirm: sampleSite ? '이 브라우저에 저장' : '예약 신청' }
 
 export function NextButton({ step, ready, busy, onNext }: BarProps) {
   return (

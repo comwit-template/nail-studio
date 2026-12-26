@@ -18,7 +18,7 @@ export type BookingInput = z.infer<typeof schema.bookingSchema>
 export type BookingStatus = z.infer<typeof schema.bookingStatus>
 
 /** 손님 화면의 아티스트 */
-export type Artist = Omit<ArtistInput, 'active'> & { id: string; slug: string }
+export type Artist = Omit<ArtistInput, 'active' | 'reviews'> & { id: string; slug: string; reviews?: { body: string }[] }
 export type Question = QuestionInput & { id: string }
 /** 손님 화면이 쓰는 내용 전부. 아티스트 수가 적어 한 번에 읽는다. */
 export type SalonView = { salon: Salon; artists: Artist[]; questions: Question[] }

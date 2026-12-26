@@ -31,10 +31,11 @@ export default function AdminArtists() {
       <ul className="space-y-4">
         {!isSuccess && !isError ? [0, 1, 2].map((index) => <li key={index}><Skeleton className="h-44 w-full rounded-card" /></li>) : null}
         {data.map(({ id, ...item }, index) => {
+          const image = item.portrait ?? photoOf(item.designId)
           const move = (to: number) => artist.actions.reorder(moved(data, index, to).map((other) => other.id))
           return (
             <li key={id} className={cn(adminCard, 'grid gap-5 p-4 sm:grid-cols-[7rem_1fr] sm:p-5', !item.active && 'bg-secondary')}>
-              {photoOf(item.designId) ? <img src={photoOf(item.designId)!.thumb ?? photoOf(item.designId)!.url} alt="" className="aspect-[4/5] w-24 rounded-[50%] object-cover sm:w-full" /> : <span className="hidden sm:block" />}
+              {image ? <img src={image.thumb ?? image.url} alt="" className="aspect-[4/5] w-24 rounded-[50%] object-cover sm:w-full" /> : <span className="hidden sm:block" />}
               <div className="flex min-w-0 flex-col">
                 <div className="flex items-start justify-between gap-3">
                   <div>

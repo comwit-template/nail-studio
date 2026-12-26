@@ -31,14 +31,14 @@ You help non-developer users build a Comwit project through voice/chat.
   >
   > 매장 이름:
   > 시술과 가격:
-  > 아티스트별 시술과 대표 디자인, 이달의 디자인:
+  > 아티스트별 프로필 사진과 담당 시술, 대표 디자인:
   > 방문 상담 여부와 상담·시술별 소요 시간 및 비용:
   > 전화번호:
   > 주소와 영업시간:
-  > 공개 동의를 받은 작품 사진과 익명 후기(선택):
+  > 공개 동의를 받은 디자인 사진(선택):
   > 원하는 색이나 분위기:
   >
-  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 디자인을 이 정보에 맞게 전부 맞춰 줘. 실제 자료가 없으면 후기는 빼고 예시 사진은 구분해 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 예약을 받게 바꿔서 배포해 줘.
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 디자인을 이 정보에 맞게 전부 맞춰 줘. 프로필은 실제 사진이 있을 때만 넣고, 후기는 비워 둬. 시술 후 관리자가 예약번호와 공개 동의를 확인한 익명 후기만 올릴게. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 예약을 받게 바꿔서 배포해 줘.
 
   Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SITE_MODE=live`.
 - That message, filled in or not, means the whole `open-salon` skill: check what was given,

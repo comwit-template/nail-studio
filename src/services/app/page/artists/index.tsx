@@ -4,9 +4,8 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { focusRing } from '@/lib/interaction'
 import { artistLink, consultLink, designWork, firstLook, lookQuery, portfolio, spanLabel, won } from '@/lib/salon'
-import { sampleSite } from '@/lib/site-mode'
 import { cn } from '@/lib/utils'
-import { container, oval, pageTitle, Photo, sectionTitle, textLink } from '@/services/app/_components'
+import { container, oval, pageTitle, Photo, Portrait, sectionTitle, textLink } from '@/services/app/_components'
 import { useSalon } from '@/services/app/state/salon'
 
 export default function Artists() {
@@ -22,7 +21,7 @@ export default function Artists() {
   const services = salon.services.filter(({ id }) => artist.serviceIds.includes(id))
   const consult = services.find((item) => item.kind === 'consult')
   const treatments = services.filter(({ kind }) => kind !== 'consult')
-  const reviews = artist.reviews?.filter(({ approved }) => approved)
+  const reviews = artist.reviews
   const last = artist.role.charCodeAt(artist.role.length - 1)
   const particle = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 ? '과' : '와'
   const book = `/reserve?artist=${artist.slug}&services=`
@@ -37,10 +36,12 @@ export default function Artists() {
         ))}
       </nav>
       <div className={cn('mt-4 grid items-start gap-x-14 gap-y-3 md:mt-10', design && 'md:grid-cols-[1fr_1.1fr]')}>
-        <div className={cn(design && 'md:col-start-2')}>
-          <h1 className={pageTitle}>{artist.name} <span className="text-body text-soft-foreground">{artist.role}</span></h1>
-          <p className="mt-1 text-body text-pretty md:mt-3">{artist.line}</p>
-          {sampleSite || design?.aiExample ? <p className="mt-1 text-label text-muted-foreground">{[sampleSite && '가상 아티스트', design?.aiExample && 'AI 디자인 예시'].filter(Boolean).join(' · ')}</p> : null}
+        <div className={cn('flex items-center gap-4 md:gap-6', design && 'md:col-start-2')}>
+          <Portrait artist={artist} className="w-20 md:w-28" />
+          <div>
+            <h1 className={pageTitle}>{artist.name} <span className="text-body text-soft-foreground">{artist.role}</span></h1>
+            <p className="mt-1 text-body text-pretty md:mt-3">{artist.line}</p>
+          </div>
         </div>
         {design ? (
           <div className="grid grid-cols-[1fr_20%] items-center gap-4 md:sticky md:top-24 md:col-start-1 md:row-span-3 md:row-start-1 md:block">
@@ -62,7 +63,7 @@ export default function Artists() {
         <div className={cn(design && 'md:col-start-2')}>
           {work ? (
             <div className="border-t border-border pt-4">
-              <h2 className={sectionTitle}>{design.name}{!design.original && !design.aiExample ? ' · 디자인 예시' : null}</h2>
+              <h2 className={sectionTitle}>{design.name}</h2>
               <p className="mt-1 text-label text-soft-foreground">{work.services.map(({ name }) => name).join(' + ')} · {won(work.price)} · {spanLabel(work.minutes)}</p>
             </div>
           ) : null}
@@ -71,7 +72,7 @@ export default function Artists() {
               <Link href={consultLink(consult, artist, design)} className={cn('flex min-h-13 items-center justify-center rounded-pill bg-primary px-4 text-center text-body font-medium text-primary-foreground', focusRing)}>
                 {artist.name} {artist.role}{particle} 상담 예약
               </Link>
-              <p className="mt-2 text-label text-pretty text-soft-foreground">방문 상담만 {spanLabel(consult.minutes)} · {won(consult.price)}{sampleSite ? ' (예시)' : null}. 시술은 별도 예약입니다.</p>
+              <p className="mt-2 text-label text-pretty text-soft-foreground">상담 {spanLabel(consult.minutes)} · {won(consult.price)}. 시술은 별도 예약입니다.</p>
             </div>
           ) : null}
           {design ? (

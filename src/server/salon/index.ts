@@ -1,17 +1,17 @@
 import 'server-only'
 import { z } from 'zod'
 import {
-  bookableUntil, dayOf, daysFrom, isDay, joinSlots, kstNow, timeOf, workSpans, type Day, type DaySheet, type Minute, type Now, type Rate,
+  bookableUntil, dayOf, daysFrom, isDay, joinSlots, kstNow, momentOf, timeOf, workSpans, type Day, type DaySheet, type Minute, type Now, type Rate,
 } from '@/lib/booking'
 import { anonymousReview, isConsult, bookingName, lookLabel, salonSchema, weekRates, type Booking, type Artist, type ArtistInput, type Salon, type Work } from '@/lib/salon'
 import { kstDateTime } from '@/lib/kst'
 import { ActionError } from '@/lib/utils'
 import { config } from '@/server/config'
-import { resourceRepository, siteRepository, slotRepository } from '@/server/repository'
+import { bookingRepository, resourceRepository, siteRepository, slotRepository } from '@/server/repository'
 import type { BookingRow } from '@/server/repository/booking'
 import type { ResourceInput, ResourceRow } from '@/server/repository/resource'
 
-type ArtistContent = Pick<ArtistInput, 'role' | 'line' | 'designId' | 'serviceIds' | 'portfolioIds' | 'reviews'>
+type ArtistContent = Pick<ArtistInput, 'role' | 'line' | 'designId' | 'serviceIds' | 'portfolioIds' | 'reviews' | 'portrait'>
 /** 예약에 남기는 내역. 이름, 시간, 값은 나중에 바뀌어도 예약한 때의 것을 보여 준다. 디자인과 모습 줄에는 값이 없다. */
 type VisitLine = { kind: 'design' | 'look' | 'service' | 'consult' | 'reference'; label: string; amount: number; minutes: number }
 
@@ -32,10 +32,28 @@ export const presentArtistInput = (row: ResourceRow, rates: Rate[]): ArtistInput
   }),
 })
 
-export function presentArtist(row: ResourceRow, rates: Rate[]): Artist {
-  const { active: _active, ...artist } = presentArtistInput(row, rates)
-  const reviews = artist.reviews?.filter(({ approved, body }) => approved === true && anonymousReview(body))
-  return { ...artist, reviews, id: row.id, slug: row.slug }
+/** 예약 완료 여부와 담당자를 저장 시점과 공개 시점에 각각 확인한다. */
+export async function completedTreatments(codes: string[]) {
+  const now = kstNow()
+  const eligible = new Map<string, string>()
+  for (let start = 0; start < codes.length; start += 80) {
+    const visits = await bookingRepository.reviewVisits(codes.slice(start, start + 80))
+    for (const visit of visits) {
+      if (visit.status === 'done' && visit.endsAt <= momentOf(now.day, now.minute) && !readLines(visit.lines).consultation)
+        eligible.set(visit.code, visit.resourceId)
+    }
+  }
+  return eligible
+}
+
+export async function publicArtists(rows: ResourceRow[], rates: Map<string, Rate[]>): Promise<Artist[]> {
+  const artists = rows.map((row) => ({ ...presentArtistInput(row, rates.get(row.id) ?? []), id: row.id, slug: row.slug }))
+  const verified = await completedTreatments(artists.flatMap(({ reviews }) => reviews?.map(({ bookingCode }) => bookingCode).filter(Boolean) ?? []))
+  return artists.map(({ active: _active, reviews, ...artist }) => ({
+    ...artist,
+    reviews: reviews?.flatMap(({ approved, body, bookingCode }) =>
+      approved === true && verified.get(bookingCode) === artist.id && anonymousReview(body) && !body.toUpperCase().includes(bookingCode.replace('-', '')) && !body.toUpperCase().includes(bookingCode) ? [{ body }] : []),
+  }))
 }
 
 /** 화면의 아티스트를 자원 한 줄로 바꾼다. 아티스트는 시간 단위 자원이고 한 번에 한 분만 본다. */

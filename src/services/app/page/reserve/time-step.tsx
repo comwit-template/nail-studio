@@ -5,14 +5,13 @@ import { Button } from '@/lib/components/ui/button'
 import { Skeleton } from '@/lib/components/ui/skeleton'
 import { addOns, DAY_NOTE, consultationNote, isConsult, spanLabel, won, type Salon, type VisitTime } from '@/lib/salon'
 import { cn } from '@/lib/utils'
-import { oval, pageTitle, Photo, VisitCalendar } from '@/services/app/_components'
+import { pageTitle, Portrait, VisitCalendar } from '@/services/app/_components'
 import { LookCard } from './look-card'
 import type { Draft } from './use-draft'
 
 export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
   const { look, serviceIds, work, artist, able, days, askedDay, day, times, time, go } = draft
   const who = artist ?? (able.length === 1 ? able[0] : null)
-  const photoOf = (id: string | null) => salon.designs.find((design) => design.id === id)?.image
   const extras = addOns(salon).filter(({ id }) => !artist || artist.serviceIds.includes(id))
   const [morning, afternoon] = [times.filter(({ start }) => start < 720), times.filter(({ start }) => start >= 720)]
   return (
@@ -58,9 +57,9 @@ export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
                 role="radio"
                 aria-checked={on}
                 onClick={() => go({ artist: item?.slug ?? null, at: null })}
-                className={cn('flex h-17 shrink-0 items-center gap-3 rounded-pill border pr-7 text-left', on ? 'border-foreground bg-card' : 'border-border hover:border-input', !(item && photoOf(item.designId)) && 'pl-7')}
+                className={cn('flex h-17 shrink-0 items-center gap-3 rounded-pill border pr-7 text-left', on ? 'border-foreground bg-card' : 'border-border hover:border-input', 'pl-6 has-[img]:pl-1.5')}
               >
-                {item && photoOf(item.designId) ? <span className={cn('ml-1.5 w-11', oval)}><Photo image={photoOf(item.designId)!} alt="" sizes="64px" className="aspect-[4/5] w-full" /></span> : null}
+                {item ? <Portrait artist={item} className="w-11" /> : null}
                 <span>
                   <span className="block text-body font-medium">{item?.name ?? '담당자 미지정'}</span>
                   <span className="block text-caption font-normal text-muted-foreground">{item?.role ?? '전체 예약 가능 시간'}</span>
@@ -70,7 +69,7 @@ export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
           })}
         </div>
       ) : null}
-      {who?.line ? <p className="mt-3 text-label text-soft-foreground">{who.name} {who.role} · {who.line}</p> : null}
+      {who?.line ? <p className="mt-3 flex items-center gap-3 text-label text-soft-foreground">{able.length === 1 ? <Portrait artist={who} className="w-12" /> : null}{who.name} {who.role} · {who.line}</p> : null}
       <div className="mt-9 grid gap-10 xl:grid-cols-[1.25fr_1fr] xl:gap-12">
         {days ? <VisitCalendar key={look?.design.id ?? serviceIds.join()} days={days} value={day} onChange={(next) => go({ day: next, at: null })} /> : <Skeleton className="h-[26rem] w-full" />}
         <div aria-live="polite" id="times" className="scroll-mt-24">

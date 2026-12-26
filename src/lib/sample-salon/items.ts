@@ -69,7 +69,7 @@ export const salon: Salon = {
   priceNote: '손발톱 상태에 따라 비용이 달라지면 시술 전에 안내합니다.',
   priceImage: wide('polish'),
   note: {
-    title: '한 명의 아티스트가 처음부터 끝까지 시술합니다',
+    title: '시술을 예약하고 색은 방문 당일 고르세요',
     text: '매장 조명과 자연광에서 젤 색상을 비교해 고르실 수 있습니다.',
     image: wide('bench'),
     mobileImage: card('bench-m'),
@@ -92,7 +92,7 @@ export const salon: Salon = {
     { title: '예약 시간 변경', text: '15분 이상 늦을 것 같다면 매장으로 전화해 주세요. 변경 가능한 시간을 안내해 드립니다.' },
   ],
   location: {
-    address: '○○시 ○○구 타원길 8, 2층 (견본 주소)',
+    address: '○○시 ○○구 타원길 8, 2층',
     map: wide('map'),
     mapUrl: '',
     x: 52,

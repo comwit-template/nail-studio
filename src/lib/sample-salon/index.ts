@@ -11,7 +11,7 @@ import { salon, artists as items, questions } from './items'
 import { keepBookings, keptBookings } from './kept'
 import { sampleVisits } from './occupancy'
 
-const artists: Artist[] = items.filter(({ active }) => active).map(({ active: _active, ...artist }) => ({ ...artist, id: artist.slug }))
+const artists: Artist[] = items.filter(({ active }) => active).map(({ active: _active, reviews: _reviews, ...artist }) => ({ ...artist, id: artist.slug }))
 
 /** 테스트, 스토리, `pnpm seed:salon` 이 함께 쓰는 견본 내용 */
 export const sampleData = { salon, artists: items, questions }

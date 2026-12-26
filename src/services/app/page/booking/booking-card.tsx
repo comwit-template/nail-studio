@@ -3,10 +3,10 @@
 import Link from 'next/link'
 import { clockLabel, dayLabel } from '@/lib/booking'
 import { Button } from '@/lib/components/ui/button'
-import { consultationNote, lookOfBooking, spanLabel, won, type Booking, type Salon } from '@/lib/salon'
+import { consultationNote, lookOfBooking, spanLabel, won, type Artist, type Booking, type Salon } from '@/lib/salon'
 import { sampleSite } from '@/lib/site-mode'
 import { cn } from '@/lib/utils'
-import { coatOf, container, HandStage, pageTitle } from '@/services/app/_components'
+import { coatOf, container, HandStage, pageTitle, Portrait } from '@/services/app/_components'
 import { useBooking } from '@/services/app/state/booking'
 
 const HEADS: Record<Booking['status'], { title: string; text: string }> = {
@@ -16,7 +16,7 @@ const HEADS: Record<Booking['status'], { title: string; text: string }> = {
   done: { title: '시술 완료', text: '시술 관련 문의는 매장으로 전화해 주세요.' },
 }
 
-export function BookingCard({ booking: item, salon }: { booking: Booking; salon: Salon }) {
+export function BookingCard({ booking: item, salon, artist }: { booking: Booking; salon: Salon; artist?: Artist }) {
   const booking = useBooking((state) => ({ busy: state.busy, actions: state.actions }))
   const head = HEADS[item.status]
   const look = lookOfBooking(salon, item)
@@ -32,27 +32,27 @@ export function BookingCard({ booking: item, salon }: { booking: Booking; salon:
     ['예약자', `${item.name} · ${item.phone}`],
     ...item.answers.map(({ label, value }) => [label, value]),
     ...(item.memo ? [['요청사항', item.memo]] : []),
-    ['매장 주소', salon.location.address],
+    ...(sampleSite ? [] : [['매장 주소', salon.location.address]]),
   ]
   return (
     <div className={cn(container, 'grid gap-10 pt-8 pb-24 md:pt-16 md:pb-36 lg:grid-cols-[1fr_24rem] lg:gap-20')}>
       <div>
-        <h1 className={pageTitle}>{sampleSite ? (item.status === 'cancelled' ? '체험 예약 취소 완료' : '예약 체험 내역') : item.consultation && item.status === 'done' ? '상담 완료' : head.title}</h1>
-        <p className="mt-2 text-body text-soft-foreground">{sampleSite ? '체험 내역은 이 브라우저에만 남습니다. 실제 매장에는 접수되지 않습니다.' : item.consultation && item.status === 'confirmed' ? '방문 상담을 확정했습니다.' : item.consultation && item.status === 'done' ? '시술은 별도로 예약해 주세요.' : head.text}</p>
+        <h1 className={pageTitle}>{sampleSite ? (item.status === 'cancelled' ? '저장한 예약 취소 완료' : '저장한 예약 내역') : item.consultation && item.status === 'done' ? '상담 완료' : head.title}</h1>
+        <p className="mt-2 text-body text-soft-foreground">{sampleSite ? '예약 내용은 이 브라우저에만 저장되며 매장에 전송되지 않습니다.' : item.consultation && item.status === 'confirmed' ? '방문 상담을 확정했습니다.' : item.consultation && item.status === 'done' ? '시술은 별도로 예약해 주세요.' : head.text}</p>
         {item.consultation && live ? <p className="mt-2 text-body">{consultationNote}</p> : null}
         <p className={cn('mt-8 text-[1.5rem] leading-snug font-light tracking-[-0.035em] tabular-nums md:text-[2.5rem]', item.status === 'cancelled' && 'text-muted-foreground line-through decoration-1')}>{dayLabel(item.day)}<br />{clockLabel(item.start)}</p>
         <dl className="mt-7 border-t border-foreground">
           {rows.map(([name, value]) => (
             <div key={name} className="grid gap-0.5 border-b border-border py-3.5 sm:grid-cols-[11rem_1fr] sm:gap-6">
               <dt className="text-label text-muted-foreground">{name}</dt>
-              <dd className={cn('text-body whitespace-pre-line', name === '예약번호' && 'font-medium tracking-wider')}>{value}</dd>
+              <dd className={cn('flex items-center gap-3 text-body whitespace-pre-line', name === '예약번호' && 'font-medium tracking-wider')}>{name === '아티스트' ? <Portrait artist={artist} className="w-11" /> : null}{value}</dd>
             </div>
           ))}
         </dl>
         <div className="mt-7 flex flex-wrap gap-2">
           <Button type="button" variant="outline" className="h-12 px-5" onClick={() => booking.actions.show(null)}>다른 예약 찾기</Button>
           {item.status === 'requested' ? (
-            <Button type="button" variant="ghost" className="h-12 px-5 text-destructive" disabled={booking.busy} onClick={() => booking.actions.cancel(item).then(() => window.scrollTo({ top: 0, behavior: 'smooth' }))}>{sampleSite ? '체험 예약 취소' : '신청 취소'}</Button>
+            <Button type="button" variant="ghost" className="h-12 px-5 text-destructive" disabled={booking.busy} onClick={() => booking.actions.cancel(item).then(() => window.scrollTo({ top: 0, behavior: 'smooth' }))}>{sampleSite ? '저장한 예약 취소' : '신청 취소'}</Button>
           ) : null}
           {live ? null : <Button asChild className="h-12 px-5"><Link href="/reserve">다시 예약하기</Link></Button>}
         </div>
