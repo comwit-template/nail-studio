@@ -37,13 +37,14 @@ function Artists({ salon, artists }: { salon: Salon; artists: Artist[] }) {
         <ul className="grid grid-cols-3 items-center gap-3 sm:gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {artists.slice(0, 3).map((artist) => {
             const design = portfolio(salon, artist)[0]
+            const preview = sampleSite && !artist.portrait && design
             return (
               <li key={artist.id}>
                 <Link href={artistLink(artist)} className={cn('group block text-center lg:flex lg:items-center lg:gap-3 lg:text-left', focusRing)}>
-                  <span className="relative mx-auto block w-full max-w-44 shrink-0 empty:hidden lg:mx-0 lg:w-[54%]">
-                    <Portrait artist={artist} className="w-full" />
+                  <span className={cn('relative mx-auto block w-full max-w-44 shrink-0 empty:hidden lg:mx-0 lg:w-[54%]', preview && 'aspect-[4/5]')}>
+                    <Portrait artist={artist} className={preview ? 'w-[68%]' : 'w-full'} />
                     {design ? (
-                      <span className={cn('block only:w-full not-only:absolute not-only:right-0 not-only:bottom-0 not-only:w-[45%] not-only:ring-[3px] not-only:ring-background', oval)}>
+                      <span className={cn('block only:w-full not-only:absolute not-only:right-0 not-only:bottom-0 not-only:ring-[3px] not-only:ring-background', preview ? 'w-[74%]' : 'not-only:w-[45%]', oval)}>
                         <Photo image={design.image} alt={design.name} eager sizes="180px" className="aspect-[4/5] w-full transition-transform duration-500 group-hover:scale-105" />
                       </span>
                     ) : null}

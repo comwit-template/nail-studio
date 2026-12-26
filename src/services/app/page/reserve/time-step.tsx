@@ -57,7 +57,7 @@ export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
                 role="radio"
                 aria-checked={on}
                 onClick={() => go({ artist: item?.slug ?? null, at: null })}
-                className={cn('flex h-17 shrink-0 items-center gap-3 rounded-pill border pr-7 text-left', on ? 'border-foreground bg-card' : 'border-border hover:border-input', 'pl-6 has-[img]:pl-1.5')}
+                className={cn('flex h-17 shrink-0 items-center gap-3 rounded-pill border pr-7 text-left', on ? 'border-foreground bg-card' : 'border-border hover:border-input', 'pl-6 has-[[data-portrait]]:pl-1.5')}
               >
                 {item ? <Portrait artist={item} className="w-11" /> : null}
                 <span>
