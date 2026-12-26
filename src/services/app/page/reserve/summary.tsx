@@ -9,12 +9,13 @@ import { NextButton, type BarProps } from './next-bar'
 export function Summary({ salon, ...props }: BarProps & { salon: Salon }) {
   const { work, artist, day, time } = props.draft
   if (!work) return null
-  const who = time?.artist ?? artist
+  const who = time?.artist ?? artist ?? (props.draft.able.length === 1 ? props.draft.able[0] : null)
   return (
     <aside aria-label="예약 요약" className="hidden self-start rounded-card bg-secondary p-6 lg:sticky lg:top-24 lg:block">
-      {work.look ? <LookCard salon={salon} look={work.look} /> : <p className="text-title-lg font-normal tracking-[-0.03em] text-balance">{servicesLabel(work.services)}</p>}
+      {work.look ? <LookCard artist={artist?.slug} salon={salon} look={work.look} /> : <p className="text-title-lg font-normal tracking-[-0.03em] text-balance">{servicesLabel(work.services)}</p>}
       <dl className="mt-5 border-t border-foreground text-body">
         {[
+          ...(work.reference ? [['참고 디자인', work.reference.name]] : []),
           ...(work.look ? [['시술', servicesLabel(work.services)]] : []),
           ['소요 시간', spanLabel(work.minutes)],
           ['아티스트', who ? who.name : '미지정'],

@@ -9,7 +9,7 @@ export function Steps({ draft }: { draft: Draft }) {
   const now = STEPS.indexOf(draft.step)
   return (
     <nav aria-label="예약 단계">
-      <ol className="flex gap-6">
+      <ol className="flex flex-wrap gap-x-4 sm:gap-x-6">
         {STEPS.map((step, index) => (
           <li key={step}>
             <Button

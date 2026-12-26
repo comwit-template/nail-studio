@@ -7,7 +7,7 @@ import { addDays, clock, clockLabel, dayLabel, type Day } from '@/lib/booking'
 import { Button } from '@/lib/components/ui/button'
 import { SegmentedControl } from '@/lib/components/ui/segmented-control'
 import { focusRing } from '@/lib/interaction'
-import { firstLook, firstOpening, LENGTHS, lookLabel, lookQuery, pickOf, SHAPES, spanLabel, won, workOf, type Artist, type Length, type Look, type Salon, type Shape } from '@/lib/salon'
+import { canDo, firstLook, firstOpening, LENGTHS, lookLabel, lookQuery, pickOf, SHAPES, spanLabel, won, workOf, type Artist, type Length, type Look, type Salon, type Shape } from '@/lib/salon'
 import { cn } from '@/lib/utils'
 import { coatOf, HandStage } from './hand-stage'
 import { NailIcon } from './nail-art'
@@ -21,7 +21,7 @@ export const dayWord = (day: Day, today: Day) => (day === today ? '오늘' : day
 const lighten = (hex: string) => Number.parseInt(hex.slice(1, 3), 16) + Number.parseInt(hex.slice(3, 5), 16) + Number.parseInt(hex.slice(5, 7), 16) > 520
 
 /** 네일 미리보기. 디자인, 색, 모양, 길이를 바꾸면 손 사진의 손톱이 바로 바뀌고, 고른 그대로 예약으로 넘어간다. */
-export function LookStudio({ salon, artists, look, onChange, children }: { salon: Salon; artists: Artist[]; look: Look; onChange(look: Look): void; children?: React.ReactNode }) {
+export function LookStudio({ salon, artists, artist, look, onChange, children }: { salon: Salon; artists: Artist[]; artist?: Artist; look: Look; onChange(look: Look): void; children?: React.ReactNode }) {
   const [part, setPart] = useState<Part>('색')
   const [handId, setHandId] = useState(salon.hands[0].id)
   const [both, setBoth] = useState(false)
@@ -94,7 +94,7 @@ export function LookStudio({ salon, artists, look, onChange, children }: { salon
           </Group>
         </div>
 
-        <Order salon={salon} artists={artists} look={look} />
+        <Order salon={salon} artists={artist ? [artist] : artists} artist={artist} look={look} />
       </div>
     </div>
   )
@@ -110,12 +110,13 @@ function Group({ name, value, className, children }: { name: string; value: stri
 }
 
 /** 고른 모습의 시간과 값, 가장 빠른 예약 */
-function Order({ salon, artists, look }: { salon: Salon; artists: Artist[]; look: Look }) {
+function Order({ salon, artists, artist, look }: { salon: Salon; artists: Artist[]; artist?: Artist; look: Look }) {
   const { calendar } = useVisits()
   const work = workOf(salon, { look: pickOf(look), serviceIds: [] })!
   const first = calendar ? firstOpening(salon, artists, calendar, work) : null
   const extension = look.length === 'long' ? salon.services.find(({ id }) => id === salon.extensionId) : undefined
   const href = `/reserve?${lookQuery(look)}`
+  const selected = artist ? `&artist=${artist.slug}` : ''
   return (
     <div className="mt-4 border-t border-foreground pt-4 lg:mt-2 lg:pt-5">
       <div aria-live="polite" className="flex items-end justify-between gap-4">
@@ -129,8 +130,9 @@ function Order({ salon, artists, look }: { salon: Salon; artists: Artist[]; look
         </p>
       </div>
       {extension ? <p className="mt-2 text-label text-muted-foreground">{extension.name} {won(extension.price)} · {spanLabel(extension.minutes)} 포함</p> : null}
+      {artist ? <p className="mt-2 text-label">{canDo(artist, work) ? `담당 · ${artist.name}` : `${artist.name}에게는 이 조합을 예약할 수 없습니다. 다른 디자인이나 담당자를 선택해 주세요.`}</p> : null}
       <div className={cn('mt-4 grid gap-2', first && 'min-[360px]:grid-cols-[1fr_auto]')}>
-        <Button asChild className="min-h-13 px-2 text-body max-sm:text-label font-medium"><Link href={`${href}&step=time`}>예약 날짜·시간 선택</Link></Button>
+        <Button asChild className="min-h-13 px-2 text-body max-sm:text-label font-medium"><Link href={`${href}${selected}&step=time`}>{artist && !canDo(artist, work) ? '담당자 다시 선택' : '예약 날짜·시간 선택'}</Link></Button>
         {first && calendar ? (
           <Link href={`${href}&artist=${first.artist.slug}&day=${first.day}&at=${clock(first.start)}&step=time`} className={cn('flex min-h-13 flex-col items-center justify-center rounded-pill border border-border-strong px-3 text-center text-label leading-tight tabular-nums transition-colors hover:border-foreground', focusRing)}>
             <span className="block text-caption text-muted-foreground">가장 빠른 예약</span>

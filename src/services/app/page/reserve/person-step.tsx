@@ -62,7 +62,7 @@ export function PersonStep({ person, questions, errors, onChange }: { person: Pe
           <Textarea value={person.memo} maxLength={300} onChange={(event) => onChange({ memo: event.target.value })} className="min-h-24 bg-card text-body" />
         </TextField>
         <div className="space-y-5 border-t border-border pt-6">
-          <Agree id="agreed" on={person.agreed} error={errors.agreed} onChange={(agreed) => onChange({ agreed })} title="개인정보 수집 및 이용 동의 (필수)" text={sampleSite ? '입력한 정보는 예약 체험용으로 이 브라우저에만 저장합니다. 동의하지 않으면 체험을 진행할 수 없습니다.' : '예약 확인과 안내를 위해 이름과 전화번호를 수집하고 시술 후 1년간 보관합니다. 동의하지 않으면 예약을 신청할 수 없습니다.'} />
+          <Agree id="agreed" on={person.agreed} error={errors.agreed} onChange={(agreed) => onChange({ agreed })} title="개인정보 수집 및 이용 동의 (필수)" text={sampleSite ? '입력한 정보는 예약 체험용으로 이 브라우저에만 저장합니다. 동의하지 않으면 체험을 진행할 수 없습니다.' : '예약 확인과 안내를 위해 이름과 전화번호를 수집하고 방문 후 1년간 보관합니다. 동의하지 않으면 예약을 신청할 수 없습니다.'} />
         </div>
       </div>
     </>

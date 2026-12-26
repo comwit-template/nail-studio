@@ -3,7 +3,7 @@ import { z } from 'zod'
 import {
   bookableUntil, dayOf, daysFrom, isDay, joinSlots, kstNow, timeOf, workSpans, type Day, type DaySheet, type Minute, type Now, type Rate,
 } from '@/lib/booking'
-import { bookingName, lookLabel, salonSchema, weekRates, type Booking, type Artist, type ArtistInput, type Salon, type Work } from '@/lib/salon'
+import { anonymousReview, isConsult, bookingName, lookLabel, salonSchema, weekRates, type Booking, type Artist, type ArtistInput, type Salon, type Work } from '@/lib/salon'
 import { kstDateTime } from '@/lib/kst'
 import { ActionError } from '@/lib/utils'
 import { config } from '@/server/config'
@@ -11,9 +11,9 @@ import { resourceRepository, siteRepository, slotRepository } from '@/server/rep
 import type { BookingRow } from '@/server/repository/booking'
 import type { ResourceInput, ResourceRow } from '@/server/repository/resource'
 
-type ArtistContent = Pick<ArtistInput, 'role' | 'line' | 'designId' | 'serviceIds'>
+type ArtistContent = Pick<ArtistInput, 'role' | 'line' | 'designId' | 'serviceIds' | 'portfolioIds' | 'reviews'>
 /** 예약에 남기는 내역. 이름, 시간, 값은 나중에 바뀌어도 예약한 때의 것을 보여 준다. 디자인과 모습 줄에는 값이 없다. */
-type VisitLine = { kind: 'design' | 'look' | 'service'; label: string; amount: number; minutes: number }
+type VisitLine = { kind: 'design' | 'look' | 'service' | 'consult' | 'reference'; label: string; amount: number; minutes: number }
 
 export async function readSalon(): Promise<Salon> {
   const content = await siteRepository.find()
@@ -34,7 +34,8 @@ export const presentArtistInput = (row: ResourceRow, rates: Rate[]): ArtistInput
 
 export function presentArtist(row: ResourceRow, rates: Rate[]): Artist {
   const { active: _active, ...artist } = presentArtistInput(row, rates)
-  return { ...artist, id: row.id, slug: row.slug }
+  const reviews = artist.reviews?.filter(({ approved, body }) => approved === true && anonymousReview(body))
+  return { ...artist, reviews, id: row.id, slug: row.slug }
 }
 
 /** 화면의 아티스트를 자원 한 줄로 바꾼다. 아티스트는 시간 단위 자원이고 한 번에 한 분만 본다. */
@@ -95,11 +96,14 @@ export function bookableRange(salon: Salon): { now: Now; until: Day } {
   return { now, until: bookableUntil(now.day, salon.booking.months) }
 }
 
-export const visitLines = ({ look, services }: Work): string =>
-  JSON.stringify([
+export const visitLines = (work: Work): string => {
+  const { look, services, reference } = work
+  return JSON.stringify([
+    ...(reference ? [{ kind: 'reference', label: reference.name, amount: 0, minutes: 0 } as const] : []),
     ...(look ? ([{ kind: 'design', label: look.design.name, amount: 0, minutes: 0 }, { kind: 'look', label: lookLabel(look), amount: 0, minutes: 0 }] as const) : []),
-    ...services.map((service) => ({ kind: 'service', label: service.name, amount: service.price, minutes: service.minutes }) as const),
+    ...services.map((service) => ({ kind: isConsult(work) ? 'consult' : 'service', label: service.name, amount: service.price, minutes: service.minutes }) as const),
   ] satisfies VisitLine[])
+}
 
 function readLines(json: string) {
   const lines = JSON.parse(json) as VisitLine[]
@@ -107,7 +111,8 @@ function readLines(json: string) {
   return {
     design: labels('design')[0] ?? '',
     look: labels('look')[0] ?? '',
-    services: labels('service'),
+    ...(labels('consult').length ? { consultation: true, reference: labels('reference')[0] } : {}),
+    services: [...labels('service'), ...labels('consult')],
     minutes: lines.reduce((sum, { minutes }) => sum + minutes, 0),
   }
 }

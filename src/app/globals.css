@@ -120,7 +120,7 @@
    사진 속 타원은 넓은 사진에서 높이의 88%·너비의 36%, 휴대폰 사진에서 너비의 78%·높이의 82% 다. */
 @layer components {
   .hero {
-    --photo-w: clamp(16rem, (100svh - 19rem) / 1.5, min(100vw, 34rem));
+    --photo-w: clamp(11rem, 22svh, min(64vw, 22rem));
     --photo-h: calc(var(--photo-w) * 1.5);
     --edge: 1.25rem;
     --type: min(calc((100vw - 2.5rem) * 0.8 / max(var(--left), var(--right))), calc(var(--photo-w) * 0.42));
@@ -146,13 +146,7 @@
   .hero-right {
     right: var(--edge);
     /* 낮은 화면에서는 아래 막대(5rem) 위로 올려 이름이 다 보이게 한다. 타원의 오른쪽 아래라 손끝을 가리지 않는다. */
-    top: max(5rem + var(--type) * 0.95, min(4.25rem + var(--photo-h) - var(--type) * 0.62, 100svh - 5.5rem - var(--type) * 0.8));
-  }
-  .hero-foot {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    padding-block: 2.5rem 2rem;
+    top: max(5rem + var(--type) * 0.95, min(4.25rem + var(--photo-h) - var(--type) * 1.18, 100svh - 5.5rem - var(--type) * 0.8));
   }
   @media (width >= 48rem) {
     .hero {
@@ -161,7 +155,7 @@
   }
   @media (width >= 48rem) and (aspect-ratio >= 1) {
     .hero {
-      --hero-h: clamp(34rem, 100svh, 70rem);
+      --hero-h: clamp(20rem, 55svh, 48rem);
       --page: min(100vw, 110rem);
       --edge: calc((100vw - var(--page)) / 2 + 2.5rem);
       --photo-h: min(var(--hero-h), 62vw);
@@ -170,18 +164,18 @@
       --gap: 1.5vw;
       --type: calc((100vw - var(--edge) * 2 - var(--oval) - var(--gap) * 2) / (var(--left) + var(--right)));
       --middle: calc(var(--edge) + var(--type) * var(--left) + var(--gap) + var(--oval) / 2);
-      height: max(var(--photo-h), var(--hero-h));
+      height: calc(var(--photo-h) + 2.5rem);
       padding-top: 0;
     }
     .hero-photo {
       position: absolute;
-      top: 0;
+      top: 2.5rem;
       left: calc(var(--middle) - var(--photo-w) / 2);
       margin: 0;
     }
     .hero-left,
     .hero-right {
-      top: calc(var(--photo-h) * 0.43);
+      top: calc(var(--photo-h) * 0.5 + 2rem);
       transform: translateY(-50%);
     }
     .hero-left {
@@ -190,11 +184,6 @@
     .hero-right {
       left: calc(var(--middle) + var(--oval) / 2 + var(--gap));
       right: auto;
-    }
-    .hero-foot {
-      position: absolute;
-      inset: auto 0 0;
-      padding-block: 0 2.5rem;
     }
   }
 }

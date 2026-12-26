@@ -4,7 +4,7 @@ export const siteConfig = {
   /** 로고 글자. 관리자와 없는 화면에서 쓴다. 사이트의 이름은 매장 정보를 따른다. */
   wordmark: "OVALE",
   title: "오발레 OVALE | 네일 스튜디오 예약",
-  description: "손 사진에서 네일 디자인과 색상, 모양, 길이를 비교하고 예상 비용과 소요 시간, 예약 가능한 시간을 확인해 보세요.",
+  description: "아티스트별 네일 디자인과 시술 가격을 보고 방문 상담이나 시술을 예약하세요.",
   /** 1200×630, public/og.png */
   ogImage: "/og.png",
   locale: "ko_KR",

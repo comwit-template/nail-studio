@@ -53,12 +53,12 @@ function ReserveSteps({ view }: { view: SalonView }) {
     // 새로 고치면 예약자 정보만 비므로 그 단계로 돌려보낸다.
     if (!person.agreed || !checkPerson()) return go({ step: 'person' }, 'push')
     const sent = await booking.actions.request({
-      ...person, artistId: time.artist.id, look: work.look && pickOf(work.look), serviceIds: draft.serviceIds, day, start: time.start, minutes: work.minutes, price: work.price, agreed: true,
+      ...person, artistId: time.artist.id, look: work.look && pickOf(work.look), serviceIds: draft.serviceIds, referenceId: work.reference?.id, day, start: time.start, minutes: work.minutes, price: work.price, agreed: true,
     })
     if (sent) router.push('/booking')
   }
 
-  const bar = { step, ready: step === 'work' ? work !== null && draft.able.length > 0 : step === 'time' ? time !== null : true, busy: booking.busy, draft, onNext: next }
+  const bar = { step, ready: step === 'work' ? !draft.unavailable && work !== null && draft.able.length > 0 : step === 'time' ? time !== null : true, busy: booking.busy, draft, onNext: next }
   return (
     <div className={cn(container, 'pt-3 pb-36 md:pt-8 lg:pb-28')}>
       <Steps draft={draft} />

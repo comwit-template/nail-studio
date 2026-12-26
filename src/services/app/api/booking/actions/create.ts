@@ -14,13 +14,13 @@ const PER_SITE = 60
 
 const _create: BookingAPI['create'] = (request) =>
   salonAction(async () => {
-    const { artistId, look, serviceIds, day, start, minutes, price, agreed: _agreed, answers, ...person } = bookingSchema.parse(request)
+    const { artistId, look, serviceIds, referenceId, day, start, minutes, price, agreed: _agreed, answers, ...person } = bookingSchema.parse(request)
     const [salon, resource, questions] = await Promise.all([
       readSalon(),
       resourceRepository.findById(artistId),
       questionRepository.findAll(),
     ])
-    const work = workOf(salon, { look, serviceIds })
+    const work = workOf(salon, { look, serviceIds, referenceId })
     if (!resource?.active || resource.unit !== 'time' || !work || !canDo(presentArtistInput(resource, []), work))
       throw new ActionError('지금은 받지 않는 시술이에요. 다시 골라 주세요.')
     // 시간과 값은 늘 서버에서 다시 더한다. 손님이 본 것과 다르면 받지 않는다.

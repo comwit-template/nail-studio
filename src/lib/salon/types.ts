@@ -31,6 +31,8 @@ export type Booking = {
   code: string
   artistId: string
   artistName: string
+  consultation?: boolean
+  reference?: string
   /** 고른 디자인 이름. 시술로만 골랐으면 빈 글자다. */
   design: string
   /** 체리, 오벌, 중간. 손끝에 올려 본 색과 모양, 길이 */

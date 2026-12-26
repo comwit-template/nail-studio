@@ -19,10 +19,10 @@ function PickKey<K extends string>({ label, table, value, onChange }: { label: s
 /** 시술, 색, 디자인. 디자인 목록과 올려 보기, 가격표, 예약이 모두 이 목록을 쓴다. */
 export function CareSection({ salon, onChange }: { salon: Salon; onChange(change: Partial<Salon>): void }) {
   const { services, designs, colors } = salon
-  const works = services.filter(({ kind }) => kind !== 'add')
+  const works = services.filter(({ kind }) => kind !== 'add' && kind !== 'consult')
   return (
     <>
-      <AdminSection title="시술과 가격" description="여러 시술을 선택하면 시간과 비용을 합산합니다. 추가 시술은 단독으로 예약할 수 없습니다.">
+      <AdminSection title="시술과 가격" description="방문 상담은 시술과 별도로 예약합니다. 추가 시술은 단독으로 예약할 수 없습니다.">
         <RowsEditor rows={services} noun="시술" blank={() => ({ id: newId(), name: '', kind: 'gel' as Kind, line: '', minutes: 60, price: 0 })} onChange={(rows) => onChange({ services: rows, extensionId: rows.some(({ id }) => id === salon.extensionId) ? salon.extensionId : null })}>
           {(row, change) => (
             <>
@@ -53,18 +53,19 @@ export function CareSection({ salon, onChange }: { salon: Salon; onChange(change
         </RowsEditor>
       </AdminSection>
 
-      <AdminSection title="디자인" description="첫 번째 디자인의 이름과 가격, 소요 시간을 홈에 표시합니다. 손 사진에서 기본 색상과 모양을 확인하세요.">
+      <AdminSection title="디자인" description="공개 동의를 받은 손 사진만 올려 주세요. 이름이나 얼굴 등 개인정보를 지우고 아티스트 메뉴에서 담당자를 지정하세요.">
         <RowsEditor
           rows={designs}
           noun="디자인"
-          blank={() => ({ id: newId(), name: '', line: '', pattern: 'solid' as Pattern, colorId: colors[0]?.id ?? '', groundId: null, shape: 'oval' as Shape, length: 'medium' as Length, serviceId: works[0]?.id ?? '', monthly: false, image: designs[0]?.image ?? salon.note.mobileImage })}
+          blank={() => ({ id: newId(), name: '', line: '', pattern: 'solid' as Pattern, colorId: colors[0]?.id ?? '', groundId: null, shape: 'oval' as Shape, length: 'medium' as Length, serviceId: works[0]?.id ?? '', monthly: false, aiExample: designs[0]?.aiExample ?? false, original: false, image: designs[0]?.image ?? salon.note.mobileImage })}
           onChange={(rows) => onChange({ designs: rows })}
         >
           {(row, change) => (
             <>
               <TextInput label="이름" value={row.name} onChange={(name) => change({ name })} />
               <TextInput label="한 줄 설명" value={row.line} onChange={(line) => change({ line })} />
-              <ImageField label="사진 (세로 4:5)" image={row.image} onChange={(image) => image && change({ image })} />
+              <ImageField label="사진 (세로 4:5)" image={row.image} onChange={(image) => image && change({ image, original: false, aiExample: false })} />
+              {row.aiExample ? <p className="text-label">AI 예시 사진입니다. 공개 동의를 받은 사진으로 교체해 주세요.</p> : <PickChips label="사진 출처" options={['예시', '공개 동의를 받은 시술 사진']} value={row.original ? '공개 동의를 받은 시술 사진' : '예시'} onChange={(label) => change({ original: label !== '예시' })} />}
               {salon.hands[0] && colors.some(({ id }) => id === row.colorId) ? <HandStage hand={salon.hands[0]} coat={coatOf(salon, firstLook({ ...salon, designs: [row] }, row))} label="네일 미리보기" sizes="280px" className="aspect-[4/3] w-full max-w-64 rounded-lg" /> : null}
               <div className="sm:col-span-2"><PickKey label="아트 기법" table={PATTERNS} value={row.pattern} onChange={(pattern) => change({ pattern })} /></div>
               <PickOne label="색" items={colors} value={row.colorId} onChange={(id) => id && change({ colorId: id })} />

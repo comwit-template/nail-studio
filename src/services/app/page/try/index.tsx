@@ -13,10 +13,11 @@ export default function Try() {
   if (!view) return null
   const { salon, artists } = view
   const look = readLook(salon, params) ?? firstLook(salon, salon.designs[0])
-  const change = (next: Look) => window.history.replaceState(null, '', `?${lookQuery(next)}`)
+  const artist = artists.find(({ slug }) => slug === params.get('artist'))
+  const change = (next: Look) => window.history.replaceState(null, '', `?${lookQuery(next)}${artist ? `&artist=${artist.slug}` : ''}`)
   return (
     <div className={cn(container, 'pt-1 pb-10 md:pt-8 md:pb-28')}>
-      <LookStudio salon={salon} artists={artists} look={look} onChange={change}>
+      <LookStudio salon={salon} artists={artists} artist={artist} look={look} onChange={change}>
         <h1 className={cn(pageTitle, 'max-lg:sr-only')}>네일 미리보기</h1>
       </LookStudio>
     </div>

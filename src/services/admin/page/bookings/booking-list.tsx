@@ -16,7 +16,7 @@ import { StatusChip } from './status-chip'
 const EMPTY: Record<BookingStatus | 'all', string> = {
   requested: '확정을 기다리는 신청이 없어요.',
   confirmed: '확정한 예약이 없어요.',
-  done: '시술을 마친 예약이 없어요.',
+  done: '방문을 마친 예약이 없어요.',
   cancelled: '취소된 예약이 없어요.',
   all: '아직 예약이 없어요.',
 }

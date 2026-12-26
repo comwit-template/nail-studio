@@ -2,7 +2,7 @@ import {
   bookableUntil, daysFrom, formatPhone, joinSlots, kstNow, momentOf, slotsOf, startProblem, timeOf, workSpans, type DaySheet, type Rate,
 } from '@/lib/booking'
 import {
-  bookingCode, bookingSchema, canDo, lookLabel, readAnswers, readCode, weekRates, workOf, type Booking, type Artist, type VisitCalendar,
+  bookingCode, bookingSchema, canDo, isConsult, lookLabel, readAnswers, readCode, weekRates, workOf, type Booking, type Artist, type VisitCalendar,
 } from '@/lib/salon'
 import { kstDateTime } from '@/lib/kst'
 import type { BookingAPI } from '@/services/app/api/booking'
@@ -47,9 +47,9 @@ export const sampleBooking: BookingAPI = {
   async create(input) {
     const parsed = bookingSchema.safeParse(input)
     if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? '입력한 내용을 확인해 주세요.')
-    const { artistId, look, serviceIds, day, start, minutes, price, answers, agreed: _agreed, ...person } = parsed.data
+    const { artistId, look, serviceIds, referenceId, day, start, minutes, price, answers, agreed: _agreed, ...person } = parsed.data
     const artist = artists.find(({ id }) => id === artistId)
-    const work = workOf(salon, { look, serviceIds })
+    const work = workOf(salon, { look, serviceIds, referenceId })
     if (!artist || !work || !canDo(artist, work)) throw new Error('지금은 받지 않는 시술이에요. 다시 골라 주세요.')
     if (work.minutes !== minutes || work.price !== price) throw new Error('시술 시간이나 비용이 변경됐습니다. 예약 시간을 다시 선택해 주세요.')
     const calendar = sampleCalendar()
@@ -60,6 +60,7 @@ export const sampleBooking: BookingAPI = {
     const code = bookingCode()
     const booking: Booking = {
       ...person, id: code, code, artistId, artistName: artist.name, day, start, minutes, price,
+      ...(isConsult(work) ? { consultation: true, reference: work.reference?.name } : {}),
       design: work.look?.design.name ?? '', look: work.look ? lookLabel(work.look) : '', services: work.services.map(({ name }) => name),
       answers: read.answers, status: 'requested', createdLabel: kstDateTime(new Date()).slice(0, -3),
     }

@@ -3,7 +3,7 @@
 import { clock, dayLabel } from '@/lib/booking'
 import { Button } from '@/lib/components/ui/button'
 import { Skeleton } from '@/lib/components/ui/skeleton'
-import { addOns, DAY_NOTE, spanLabel, won, type Salon, type VisitTime } from '@/lib/salon'
+import { addOns, DAY_NOTE, consultationNote, isConsult, spanLabel, won, type Salon, type VisitTime } from '@/lib/salon'
 import { cn } from '@/lib/utils'
 import { oval, pageTitle, Photo, VisitCalendar } from '@/services/app/_components'
 import { LookCard } from './look-card'
@@ -11,16 +11,23 @@ import type { Draft } from './use-draft'
 
 export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
   const { look, serviceIds, work, artist, able, days, askedDay, day, times, time, go } = draft
+  const who = artist ?? (able.length === 1 ? able[0] : null)
   const photoOf = (id: string | null) => salon.designs.find((design) => design.id === id)?.image
-  const extras = addOns(salon)
+  const extras = addOns(salon).filter(({ id }) => !artist || artist.serviceIds.includes(id))
   const [morning, afternoon] = [times.filter(({ start }) => start < 720), times.filter(({ start }) => start >= 720)]
   return (
     <>
-      <h1 className={pageTitle}>예약 날짜·시간 선택</h1>
+      <h1 className={pageTitle}>{work && isConsult(work) ? '방문 상담 날짜·시간 선택' : '예약 날짜·시간 선택'}</h1>
+      {work && isConsult(work) ? (
+        <div className="mt-3 text-body text-pretty">
+          <p>{consultationNote}</p>
+          {work.reference ? <p className="mt-2 text-label">참고 디자인 · {work.reference.name}</p> : null}
+        </div>
+      ) : null}
       {work ? <p className="mt-2 text-body text-soft-foreground">총 {spanLabel(work.minutes)} · {won(work.price)}</p> : null}
       {look ? (
         <>
-          <LookCard salon={salon} look={look} className="mt-6 lg:hidden" />
+          <LookCard artist={artist?.slug} salon={salon} look={look} className="mt-6 lg:hidden" />
           {extras.length ? (
             <div role="group" aria-label="추가 시술" className="mt-6">
               <h2 className="text-label text-muted-foreground">추가 시술</h2>
@@ -63,7 +70,7 @@ export function TimeStep({ salon, draft }: { salon: Salon; draft: Draft }) {
           })}
         </div>
       ) : null}
-      {artist?.line ? <p className="mt-3 text-label text-soft-foreground">{artist.name} {artist.role} · {artist.line}</p> : null}
+      {who?.line ? <p className="mt-3 text-label text-soft-foreground">{who.name} {who.role} · {who.line}</p> : null}
       <div className="mt-9 grid gap-10 xl:grid-cols-[1.25fr_1fr] xl:gap-12">
         {days ? <VisitCalendar key={look?.design.id ?? serviceIds.join()} days={days} value={day} onChange={(next) => go({ day: next, at: null })} /> : <Skeleton className="h-[26rem] w-full" />}
         <div aria-live="polite" id="times" className="scroll-mt-24">

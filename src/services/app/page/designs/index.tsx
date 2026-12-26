@@ -2,13 +2,14 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { pieceLink } from '@/lib/salon'
 import { Chip } from '@/lib/components/ui/chip'
 import { focusRing } from '@/lib/interaction'
 import { cn } from '@/lib/utils'
 import { container, DesignTile, Title } from '@/services/app/_components'
 import { useSalon } from '@/services/app/state/salon'
 
-/** 디자인 목록. 누르면 그 디자인이 손끝에 올라간 채로 열린다. */
+/** 담당자가 등록한 디자인은 아티스트의 상세 화면으로 연결한다. */
 export default function Designs() {
   const view = useSalon((state) => ({ view: state.view.suspend() })).view.data
   const [serviceId, setServiceId] = useState<string | null>(null)
@@ -26,10 +27,11 @@ export default function Designs() {
           ))}
         </div>
       </div>
-      <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-11 md:mt-16 md:grid-cols-3 md:gap-x-10 md:gap-y-16 lg:grid-cols-4 lg:gap-x-12">
+      <Link href="/try" className={cn("mt-4 inline-flex min-h-11 items-center underline underline-offset-4", focusRing)}>손 사진으로 색상 미리보기</Link>
+      <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-11 md:mt-16 md:grid-cols-3 md:gap-x-10 md:gap-y-16 lg:grid-cols-4 lg:gap-x-12">
         {shown.map((design, index) => (
           <li key={design.id}>
-            <Link href={`/try?design=${design.id}`} className={cn('block', focusRing)}><DesignTile salon={salon} design={design} eager={index < 4} sizes="(min-width: 1024px) 23vw, (min-width: 768px) 30vw, 46vw" /></Link>
+            <Link href={pieceLink(salon, view.artists, design)} className={cn('block', focusRing)}><DesignTile salon={salon} design={design} eager={index < 4} sizes="(min-width: 1024px) 23vw, (min-width: 768px) 30vw, 46vw" /></Link>
           </li>
         ))}
       </ul>

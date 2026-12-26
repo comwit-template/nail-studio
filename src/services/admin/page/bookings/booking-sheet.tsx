@@ -42,7 +42,8 @@ function BookingDetail({ item }: { item: AdminBooking }) {
   const rows = [
     ['예약 일시', `${dayLabel(item.day)} ${clockLabel(item.start)}`],
     ...(item.design ? [['디자인', item.design], ['올려 본 모습', item.look]] : []),
-    ['시술', item.services.join(' + ')],
+    ...(item.reference ? [['참고 디자인', item.reference]] : []),
+    [item.consultation ? '방문 상담만' : '시술', item.services.join(' + ')],
     ['소요 시간', spanLabel(item.minutes)],
     ['가격', won(item.price)],
     ['아티스트', item.artistName],
@@ -77,7 +78,7 @@ function BookingDetail({ item }: { item: AdminBooking }) {
       <div className="flex gap-2 border-t border-border px-6 py-4">
         {STATUS_MOVES[item.status].map((to, index) => (
           <Button key={to} type="button" variant={index === 0 && item.status !== 'done' && item.status !== 'cancelled' ? 'default' : 'outline'} disabled={booking.busy} className="h-12 flex-1" onClick={() => booking.actions.setStatus(item, to)}>
-            {MOVE[item.status][to]}
+            {item.consultation && to === 'done' ? '상담 완료' : MOVE[item.status][to]}
           </Button>
         ))}
       </div>

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { clockLabel, dayLabel } from '@/lib/booking'
 import { Button } from '@/lib/components/ui/button'
-import { lookOfBooking, spanLabel, won, type Booking, type Salon } from '@/lib/salon'
+import { consultationNote, lookOfBooking, spanLabel, won, type Booking, type Salon } from '@/lib/salon'
 import { sampleSite } from '@/lib/site-mode'
 import { cn } from '@/lib/utils'
 import { coatOf, container, HandStage, pageTitle } from '@/services/app/_components'
@@ -24,7 +24,8 @@ export function BookingCard({ booking: item, salon }: { booking: Booking; salon:
   const rows = [
     ['예약번호', item.code],
     ...(item.design ? [['디자인', `${item.design} (${item.look})`]] : []),
-    ['시술', item.services.join(' + ')],
+    ...(item.reference ? [['참고 디자인', item.reference]] : []),
+    [item.consultation ? '방문 상담만' : '시술', item.services.join(' + ')],
     ['소요 시간', spanLabel(item.minutes)],
     ['아티스트', item.artistName],
     ['예상 비용', won(item.price)],
@@ -36,8 +37,9 @@ export function BookingCard({ booking: item, salon }: { booking: Booking; salon:
   return (
     <div className={cn(container, 'grid gap-10 pt-8 pb-24 md:pt-16 md:pb-36 lg:grid-cols-[1fr_24rem] lg:gap-20')}>
       <div>
-        <h1 className={pageTitle}>{sampleSite ? (item.status === 'cancelled' ? '체험 예약 취소 완료' : '예약 체험 내역') : head.title}</h1>
-        <p className="mt-2 text-body text-soft-foreground">{sampleSite ? '체험 내역은 이 브라우저에만 남습니다. 실제 매장에는 접수되지 않습니다.' : head.text}</p>
+        <h1 className={pageTitle}>{sampleSite ? (item.status === 'cancelled' ? '체험 예약 취소 완료' : '예약 체험 내역') : item.consultation && item.status === 'done' ? '상담 완료' : head.title}</h1>
+        <p className="mt-2 text-body text-soft-foreground">{sampleSite ? '체험 내역은 이 브라우저에만 남습니다. 실제 매장에는 접수되지 않습니다.' : item.consultation && item.status === 'confirmed' ? '방문 상담을 확정했습니다.' : item.consultation && item.status === 'done' ? '시술은 별도로 예약해 주세요.' : head.text}</p>
+        {item.consultation && live ? <p className="mt-2 text-body">{consultationNote}</p> : null}
         <p className={cn('mt-8 text-[1.5rem] leading-snug font-light tracking-[-0.035em] tabular-nums md:text-[2.5rem]', item.status === 'cancelled' && 'text-muted-foreground line-through decoration-1')}>{dayLabel(item.day)}<br />{clockLabel(item.start)}</p>
         <dl className="mt-7 border-t border-foreground">
           {rows.map(([name, value]) => (
@@ -56,7 +58,7 @@ export function BookingCard({ booking: item, salon }: { booking: Booking; salon:
         </div>
         {item.status === 'confirmed' ? <p className="mt-4 text-label text-muted-foreground">예약을 변경하거나 취소하려면 <a href={`tel:${salon.contact.phone}`} className="tabular-nums underline underline-offset-4">{salon.contact.phone}</a>로 전화해 주세요.</p> : null}
       </div>
-      <aside className="self-start">
+      {item.consultation ? null : <aside className="self-start">
         {look ? <HandStage hand={salon.hands[0]} coat={coatOf(salon, look)} label={`${item.design}, ${item.look}`} sizes="(min-width: 1024px) 384px, 100vw" className="mx-auto aspect-[1/0.95] w-full max-w-sm [mask-image:linear-gradient(to_bottom,#000_80%,transparent)]" /> : null}
         <h2 className="mt-7 text-title-md font-medium">오시기 전에</h2>
         <dl className="mt-3 border-t border-border">
@@ -64,7 +66,7 @@ export function BookingCard({ booking: item, salon }: { booking: Booking; salon:
             <div key={title} className="border-b border-border py-4"><dt className="text-body font-medium">{title}</dt><dd className="mt-1 text-body-sm text-pretty text-soft-foreground">{text}</dd></div>
           ))}
         </dl>
-      </aside>
+      </aside>}
     </div>
   )
 }

@@ -373,3 +373,35 @@ describe('관리자', () => {
     expect(made.answers).toEqual([{ label: '처음 오세요?', value: '네' }, { label: '보호자 이름', value: '김보호' }])
   })
 })
+
+describe('담당 아티스트와 방문 상담', () => {
+  it('상담 시간과 참고 사진만 남기고 시술과 중복 예약을 막는다', async () => {
+    const service = { id: 'consult', name: '디자인 상담', kind: 'consult' as const, line: '', minutes: 30, price: 5000 }
+    await editSalon((info) => ({ services: [...info.services, service] }))
+    const { id, ...artist } = (await adminArtist.findAll())[0]
+    await adminArtist.save(id, { ...artist, portfolioIds: ['ripple'], serviceIds: [...artist.serviceIds, service.id] })
+    const input = await request('ga', '10:00', { referenceId: 'ripple', serviceIds: ['consult'] })
+    await expect(booking.create({ ...input, price: 0 })).rejects.toThrow()
+    await expect(booking.create({ ...input, serviceIds: ['consult', LONG] })).rejects.toThrow()
+    await expect(booking.create({ ...input, referenceId: 'plain' })).rejects.toThrow()
+    const mine = await booking.create(input)
+    expect(mine).toMatchObject({ status: 'requested', consultation: true, artistId: id, reference: '물결', design: '', look: '', minutes: 30, price: 5000 })
+    expect(await takenSlots()).toHaveLength(4)
+    await expect(book('ga', '10:30')).rejects.toThrow()
+    expect(JSON.stringify(await booking.calendar())).not.toContain('물결')
+    await adminBooking.setStatus(mine.id, 'requested', 'confirmed')
+    expect(await adminBooking.find(mine.id)).toMatchObject({ ...mine, status: 'confirmed' })
+    await adminBooking.setStatus(mine.id, 'confirmed', 'done')
+    expect(await booking.find(mine.code, mine.phone)).toMatchObject({ ...mine, status: 'done' })
+  })
+  it('동의하지 않은 후기와 연락처는 저장하지 않는다', async () => {
+    const { id, ...artist } = (await adminArtist.findAll())[0]
+    for (const [body, approved] of [['공개 전', false], ['연락처 010-0000-0000', true], ['@account', true]] as const)
+      await expect(adminArtist.save(id, { ...artist, reviews: [{ body, approved }] })).rejects.toThrow()
+    const reviews = [{ body: '익명 본문 테스트', approved: true }]
+    await adminArtist.save(id, { ...artist, reviews })
+    expect((await salon.find()).artists[0].reviews).toEqual(reviews)
+    await adminArtist.save(id, { ...artist, reviews: [] })
+    expect((await salon.find()).artists[0].reviews).toEqual([])
+  })
+})

@@ -12,7 +12,8 @@ export function ServicePicker({ salon, value, only, onChange }: { salon: Salon; 
   const place = (kind: Kind) => (kind === 'gel' || kind === 'art' ? 'hand' : kind)
   function toggle(id: string, kind: Kind) {
     if (value.includes(id)) return onChange(value.filter((other) => other !== id))
-    const others = value.filter((other) => kind === 'add' || place(salon.services.find((service) => service.id === other)!.kind) !== place(kind))
+    if (kind === 'consult') return onChange([id])
+    const others = value.filter((other) => !salon.services.some((row) => row.id === other && row.kind === 'consult')).filter((other) => kind === 'add' || place(salon.services.find((service) => service.id === other)!.kind) !== place(kind))
     onChange([...others, id])
   }
   return (

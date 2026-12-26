@@ -40,8 +40,8 @@ export const PATTERNS = {
   solid: '한 가지 색', syrup: '시럽', french: '프렌치', moon: '하프문', aura: '번진 가운데', magnet: '자석', chrome: '미러', pearl: '펄', dot: '점 하나', line: '세로선',
 } as const
 export const patternSchema = z.enum(['solid', 'syrup', 'french', 'moon', 'aura', 'magnet', 'chrome', 'pearl', 'dot', 'line'])
-export const KINDS = { gel: '젤 컬러', art: '디자인', care: '케어', foot: '발', add: '추가 시술' } as const
-export const kindSchema = z.enum(['gel', 'art', 'care', 'foot', 'add'])
+export const KINDS = { gel: '젤 컬러', art: '디자인', care: '케어', foot: '발', add: '추가 시술', consult: '방문 상담' } as const
+export const kindSchema = z.enum(['gel', 'art', 'care', 'foot', 'add', 'consult'])
 const price = z.number().int('가격은 원 단위로 입력해 주세요.').min(0, '가격은 0원 이상이어야 합니다.').max(10_000_000, '가격은 1,000만 원까지 입력할 수 있습니다.')
 
 /** 시술 하나. 여러 개를 함께 고르면 시간과 값을 더해 한 예약으로 잡는다. '더하기'는 다른 시술에 붙일 때만 받는다. */
@@ -74,6 +74,9 @@ export const designSchema = z.object({
   serviceId: itemId,
   /** 이달의 디자인. 첫 화면에 먼저 보인다. */
   monthly: z.boolean(),
+  /** 매장에서 공개 동의를 확인한 시술 사진만 실제 작업으로 표시한다. */
+  original: z.boolean().optional(),
+  aiExample: z.boolean().optional(),
   /** 세로 4:5 */
   image: imageSchema,
 })
@@ -171,20 +174,28 @@ export const salonSchema = z
       if (new Set(list.map(({ id }) => id)).size !== list.length) issue(path, `주소가 같은 ${noun}이 있어요. 하나를 바꿔 주세요.`)
     const [works, tones] = [new Map(services.map((service) => [service.id, service])), new Set(colors.map(({ id }) => id))]
     if (extensionId && works.get(extensionId)?.kind !== 'add') issue('services', "'길게'에 연결할 시술은 '추가 시술'로 분류해 주세요.")
+    if (services.filter(({ kind }) => kind === 'consult').length > 1) issue('services', '방문 상담은 한 종류만 등록할 수 있습니다.')
     for (const design of designs) {
+      if (design.original && design.aiExample) issue('designs', 'AI 예시는 시술 사진으로 등록할 수 없습니다.')
       const kind = works.get(design.serviceId)?.kind
-      if (!kind || kind === 'add') issue('designs', `‘${design.name}’에 들어가는 시술을 다시 골라 주세요.`)
+      if (!kind || kind === 'add' || kind === 'consult') issue('designs', `‘${design.name}’에 들어가는 시술을 다시 골라 주세요.`)
       if (!tones.has(design.colorId) || (design.groundId && !tones.has(design.groundId))) issue('designs', `‘${design.name}’에 지운 색이 남아 있어요. 다시 골라 주세요.`)
     }
   })
 
 /** 아티스트 한 명. 일하는 시간은 표의 칸으로, 소개는 JSON 으로 저장한다. */
+export const anonymousReview = (body: string) => !/[\p{N}@＠]|https?:|www\.|카톡|카카오톡|인스타|[가-힣]{2,4}\s*님|[a-z]+\.[a-z]{2,}/iu.test(body)
 export const artistSchema = z.object({
   name: text(20, '이름'),
   role: text(20, '직함'),
   line: text(60, '한 줄 소개'),
   /** 이름 옆에 보이는 대표 디자인 */
   designId: itemId.nullable(),
+  portfolioIds: z.array(itemId).max(60).optional(),
+  reviews: z.array(z.object({
+    body: text(250, '후기').refine(anonymousReview, '후기에서 숫자, 연락처, 주소와 계정 정보를 빼 주세요.'),
+    approved: z.boolean().refine(value => value, '개인정보를 지우고 고객의 공개 동의를 확인해 주세요.'),
+  })).max(12, '후기는 열두 개까지 등록할 수 있습니다.').optional(),
   /** 하는 시술 */
   serviceIds: z.array(itemId).min(1, '하는 시술을 하나 넘게 골라 주세요.').max(40),
   /** 일요일부터 토요일까지 일하는 시간. 매장이 쉬는 날은 매장 정보에서 저절로 뺀다. */
@@ -212,13 +223,14 @@ export const questionSchema = z
   })
 export const questionsSchema = z.array(questionSchema.and(z.object({ id: z.string().max(60).nullable() }))).max(8)
 
-export const BOOKING_STATUS = { requested: '신청', confirmed: '확정', cancelled: '취소', done: '시술 완료' } as const
+export const BOOKING_STATUS = { requested: '신청', confirmed: '확정', cancelled: '취소', done: '방문 완료' } as const
 export const bookingStatus = z.enum(['requested', 'confirmed', 'cancelled', 'done'])
 
 export const phoneSchema = z.string().transform(formatPhone).refine(isPhone, '전화번호를 확인해 주세요.')
 
 export const bookingSchema = z.object({
   artistId: z.string().min(1).max(60),
+  referenceId: itemId.optional(),
   /** 디자인으로 골랐으면 손끝에 올려 본 그대로. 시술로만 골랐으면 null */
   look: z.object({ designId: itemId, colorId: itemId, shape: shapeSchema, length: lengthSchema }).nullable(),
   /** 디자인으로 골랐으면 '더하기' 시술만, 아니면 고른 시술 전부 */

@@ -1,12 +1,12 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import { focusRing } from '@/lib/interaction'
-import { firstLook, KINDS, won, type Artist, type Kind, type Salon } from '@/lib/salon'
+import { artistLink, portfolio, pieceLink, KINDS, won, type Artist, type Kind, type Salon } from '@/lib/salon'
 import { cn } from '@/lib/utils'
-import { container, DesignTile, HoursTable, LookStudio, oval, Photo, Picture, textLink, Title } from '@/services/app/_components'
+import { container, DesignTile, HoursTable, oval, Photo, Picture, textLink, Title } from '@/services/app/_components'
 import { useSalon } from '@/services/app/state/salon'
+import { sampleSite } from '@/lib/site-mode'
 import { Hero } from './hero'
 
 export default function Home() {
@@ -16,40 +16,69 @@ export default function Home() {
   return (
     <>
       <Hero salon={info} />
-      <TryOn salon={info} artists={artists} />
-      <Monthly salon={info} />
+      <Artists salon={info} artists={artists} />
+      <Monthly salon={info} artists={artists} />
       <Note salon={info} />
       <Visit salon={info} />
     </>
   )
 }
 
-function TryOn({ salon, artists }: { salon: Salon; artists: Artist[] }) {
-  const [look, setLook] = useState(() => firstLook(salon, salon.designs[0]))
+function Artists({ salon, artists }: { salon: Salon; artists: Artist[] }) {
+  const consult = salon.services.some((item) => item.kind === 'consult' && artists.some((artist) => artist.serviceIds.includes(item.id)))
+  const examples = artists.flatMap((artist) => portfolio(salon, artist)).filter((design) => !design.original)
+  const label = [examples.some((design) => design.aiExample) ? 'AI 디자인 예시' : examples.length ? '디자인 예시' : '', sampleSite && '가상 아티스트'].filter(Boolean).join(' · ')
+  if (!artists.length) return null
   return (
-    <section id="try" className={cn(container, 'scroll-mt-14 pt-16 md:pt-32')}>
-      <LookStudio salon={salon} artists={artists} look={look} onChange={setLook}>
-        <Title en="Try it on">네일 미리보기</Title>
-      </LookStudio>
+    <section className={cn(container, 'mt-6 md:mt-12 lg:mt-2')}>
+      <div className="grid items-center gap-3 border-t border-border-strong pt-3 lg:grid-cols-[1fr_2.65fr] lg:gap-x-7 lg:gap-y-1 lg:pt-6">
+        <div className="lg:self-end">
+          <h2 className="text-[1.375rem] font-normal tracking-[-0.035em] md:text-[1.75rem]">아티스트별 디자인</h2>
+          <p className="mt-1 text-body text-pretty text-soft-foreground">{salon.hero.text || (consult ? '색과 디자인은 매장에서 함께 정해요.' : '아티스트별 시술과 가격을 확인하세요.')}</p>
+          {label ? <p className="mt-2 text-label text-muted-foreground">{label}</p> : null}
+        </div>
+        <ul className="grid grid-cols-3 items-center gap-3 sm:gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          {artists.slice(0, 3).map((artist) => {
+            const design = portfolio(salon, artist)[0]
+            return (
+              <li key={artist.id}>
+                <Link href={artistLink(artist)} className={cn('group block text-center lg:flex lg:items-center lg:gap-3 lg:text-left', focusRing)}>
+                  {design ? <span className={cn('mx-auto block w-full max-w-44 shrink-0 lg:mx-0 lg:w-[54%]', oval)}>
+                    <Photo image={design.image} alt={design.name} eager sizes="180px" className="aspect-[4/5] w-full transition-transform duration-500 group-hover:scale-105" />
+                  </span> : null}
+                  <span className="mt-2 block lg:mt-0">
+                    <span className="block text-body font-medium group-hover:underline md:text-title-md">{artist.name} ↗</span>
+                    <span className="mt-0.5 block text-label break-keep text-soft-foreground">{design?.name ?? artist.role}</span>
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 lg:mt-3 lg:self-start">
+          <Link href="/artists" className={cn('inline-flex min-h-12 items-center rounded-pill bg-foreground px-6 text-label font-medium text-background hover:bg-primary', focusRing)}>{consult ? '아티스트와 상담 예약' : '아티스트 모두 보기'}</Link>
+          <Link href="/designs" className={textLink}>디자인 전체 보기</Link>
+        </div>
+      </div>
     </section>
   )
 }
 
 /** 이달의 디자인. 타원 네 개를 엇갈려 건다. */
-function Monthly({ salon }: { salon: Salon }) {
+function Monthly({ salon, artists }: { salon: Salon; artists: Artist[] }) {
   const chosen = salon.designs.filter(({ monthly }) => monthly)
   const shown = (chosen.length ? chosen : salon.designs).slice(0, 4)
   return (
     <section className={cn(container, 'pt-24 md:pt-44')}>
-      <Title en="This month">이달의 디자인</Title>
+      <Title en={chosen.length ? 'This month' : 'Designs'}>{chosen.length ? '이달의 디자인' : '네일 디자인'}</Title>
       <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-16 md:grid-cols-4 md:gap-x-8 lg:gap-x-12">
         {shown.map((design) => (
           <li key={design.id} className="even:mt-12 md:even:mt-24">
-            <Link href={`/try?design=${design.id}`} className={cn('block', focusRing)}><DesignTile salon={salon} design={design} sizes="(min-width: 768px) 24vw, 46vw" /></Link>
+            <Link href={pieceLink(salon, artists, design)} className={cn('block', focusRing)}><DesignTile salon={salon} design={design} sizes="(min-width: 768px) 24vw, 46vw" /></Link>
           </li>
         ))}
       </ul>
-      <p className="mt-10 text-center md:mt-14"><Link href="/designs" className={textLink}>디자인 모두 보기</Link></p>
+      <p className="mt-10 text-center md:mt-14"><Link href="/try" className={textLink}>손 사진으로 색상 미리보기</Link></p>
     </section>
   )
 }
@@ -59,7 +88,7 @@ function Note({ salon }: { salon: Salon }) {
   const { title, text, image, mobileImage } = salon.note
   const kinds = (Object.keys(KINDS) as Kind[]).flatMap((kind) => {
     const prices = salon.services.filter((service) => service.kind === kind).map(({ price }) => price)
-    return kind !== 'add' && prices.length ? [{ kind, from: Math.min(...prices) }] : []
+    return kind !== 'consult' && kind !== 'add' && prices.length ? [{ kind, from: Math.min(...prices) }] : []
   })
   return (
     <section className="pt-24 md:pt-44">

@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils'
 
 const tabs = [
   { href: '/', label: '홈' },
+  { href: '/artists', label: '아티스트' },
   { href: '/designs', label: '디자인' },
-  { href: '/try', label: '미리보기' },
   { href: '/services', label: '가격' },
   { href: '/reserve', label: '예약' },
 ]
@@ -20,7 +20,7 @@ export function TabBar() {
     <>
       <div aria-hidden="true" className="h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-secondary md:hidden" />
       <nav aria-label="바로가기" className="fixed inset-x-3 bottom-[calc(.75rem+env(safe-area-inset-bottom))] z-appbar rounded-pill bg-popover p-1.5 shadow-[0_10px_34px_rgb(52_34_58/.16)] ring-1 ring-foreground/5 md:hidden">
-        <ul className="grid h-12 grid-cols-[1fr_1.15fr_1.4fr_1.15fr_1.35fr]">
+        <ul className="grid h-12 grid-cols-[0.85fr_1.55fr_1.35fr_1fr_1.2fr]">
           {tabs.map(({ href, label }) => {
             const current = href === '/' ? pathname === '/' : pathname.startsWith(href)
             return (

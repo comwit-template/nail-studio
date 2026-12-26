@@ -11,7 +11,7 @@ const phone = photo(1024, 1536)
 const at = (hour: number, minute = 0) => hour * 60 + minute
 
 const design = (id: string, name: string, line: string, look: Pick<Design, 'pattern' | 'colorId' | 'shape' | 'length' | 'serviceId'> & Partial<Pick<Design, 'groundId' | 'monthly'>>): Design => ({
-  id, name, line, groundId: null, monthly: false, ...look, image: card(id),
+  id, name, line, aiExample: true, groundId: null, monthly: false, ...look, image: card(id),
 })
 /** 손 사진 한 장의 손톱 다섯 자리. 엄지부터 새끼까지, 사진 너비를 100 으로 본다. */
 const nails = (...list: [x: number, y: number, width: number, bed: number, angle: number][]): Nail[] => list.map(([x, y, width, bed, angle]) => ({ x, y, width, bed, angle }))
@@ -23,8 +23,8 @@ export const salon: Salon = {
   hero: { text: '', image: wide('hero'), mobileImage: phone('hero-m') },
   designs: [
     design('cherry', '체리', '두 번 바르면 손톱이 비치지 않는 선명한 레드예요.', { pattern: 'solid', colorId: 'cherry', shape: 'oval', length: 'medium', serviceId: 'color', monthly: true }),
-    design('magnet', '라일락 자석', '손을 기울이면 빛의 각도에 따라 자석 젤의 광택이 달라져요.', { pattern: 'magnet', colorId: 'lilac', shape: 'almond', length: 'long', serviceId: 'effect', monthly: true }),
-    design('whiteline', '실선 프렌치', '손톱 끝을 따라 흰 선을 얇게 그려요.', { pattern: 'french', colorId: 'milk', shape: 'almond', length: 'medium', serviceId: 'line', monthly: true }),
+    design('magnet', '라일락 자석젤', '손을 기울이면 빛의 각도에 따라 자석젤의 광택이 달라져요.', { pattern: 'magnet', colorId: 'lilac', shape: 'almond', length: 'long', serviceId: 'effect', monthly: true }),
+    design('whiteline', '화이트 프렌치', '손톱 끝을 따라 흰 선을 얇게 그려요.', { pattern: 'french', colorId: 'milk', shape: 'almond', length: 'medium', serviceId: 'line', monthly: true }),
     design('aura', '번진 체리', '우윳빛 가운데에 붉은 기를 둥글게 퍼뜨려요.', { pattern: 'aura', colorId: 'cherry', groundId: 'milk', shape: 'oval', length: 'medium', serviceId: 'effect', monthly: true }),
     design('milk', '우유 시럽', '맨손톱이 살짝 비치는 뽀얀 색이에요.', { pattern: 'syrup', colorId: 'milk', shape: 'round', length: 'short', serviceId: 'color' }),
     design('mirror', '실버 미러', '파우더를 문질러 거울처럼 비치게 해요.', { pattern: 'chrome', colorId: 'silver', shape: 'almond', length: 'medium', serviceId: 'effect' }),
@@ -62,6 +62,7 @@ export const salon: Salon = {
     { id: 'footcolor', name: '발 원 컬러 젤', kind: 'foot', line: '발 기본 케어, 젤 컬러 1색', minutes: 80, price: 72_000 },
     { id: 'extend', name: '팁 연장', kind: 'add', line: '손톱 10개 기준', minutes: 40, price: 40_000 },
     { id: 'remove', name: '젤 제거', kind: 'add', line: '', minutes: 20, price: 10_000 },
+    { id: 'consult', name: '디자인 상담', kind: 'consult', line: '매장에서 색과 디자인 상담만 진행합니다. 시술은 별도 예약입니다.', minutes: 20, price: 0 },
     { id: 'stone', name: '스톤과 파츠', kind: 'add', line: '양손 합계 최대 10개', minutes: 20, price: 15_000 },
   ],
   extensionId: 'extend',
@@ -117,7 +118,8 @@ export const artists: (ArtistInput & Pick<Artist, 'slug'>)[] = [
     role: '원장',
     line: '라인 아트 · 프렌치 네일 · 팁 연장',
     designId: 'whiteline',
-    serviceIds: ['color', 'line', 'effect', 'care', 'handcare', 'extend', 'remove', 'stone'],
+    portfolioIds: ['cherryline', 'moon', 'silverline'],
+    serviceIds: ['consult', 'color', 'line', 'effect', 'care', 'handcare', 'extend', 'remove', 'stone'],
     week: week({ 2: day, 3: day, 5: day, 6: saturday }),
     active: true,
   },
@@ -125,9 +127,10 @@ export const artists: (ArtistInput & Pick<Artist, 'slug'>)[] = [
     slug: 'seo',
     name: '서로아',
     role: '아티스트',
-    line: '자석 젤 · 미러 네일 · 페디큐어',
+    line: '자석젤 · 미러 네일 · 페디큐어',
     designId: 'magnet',
-    serviceIds: ['color', 'line', 'effect', 'care', 'foot', 'footcolor', 'extend', 'remove', 'stone'],
+    portfolioIds: ['mirror', 'aura', 'pearl'],
+    serviceIds: ['consult', 'color', 'line', 'effect', 'care', 'foot', 'footcolor', 'extend', 'remove', 'stone'],
     week: week({ 2: late, 4: late, 5: late, 6: saturday, 0: sunday }),
     active: true,
   },
@@ -137,7 +140,8 @@ export const artists: (ArtistInput & Pick<Artist, 'slug'>)[] = [
     role: '아티스트',
     line: '원 컬러 젤 · 손발 케어 · 페디큐어',
     designId: 'ink',
-    serviceIds: ['color', 'line', 'care', 'handcare', 'foot', 'footcolor', 'remove', 'stone'],
+    portfolioIds: ['cherry', 'milk', 'dot'],
+    serviceIds: ['consult', 'color', 'line', 'care', 'handcare', 'foot', 'footcolor', 'remove', 'stone'],
     week: week({ 3: day, 4: day, 5: late, 6: saturday, 0: sunday }),
     active: true,
   },
